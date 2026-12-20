@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="app-version" content="2.3.3">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#0e6e5c">
+<title>輔導紀錄小助手</title>
+<style>
+:root{
+  --bg:#eef2f0; --card:#ffffff; --ink:#1c2b28; --muted:#5b6f6a; --line:#d7e0dc;
+  --accent:#0e6e5c; --accent-ink:#ffffff; --accent-soft:#e2f0ec;
+  --warn-bg:#fdf3e0; --warn-ink:#7a5410; --warn-line:#ecd9ac;
+  --bad-bg:#fdecec; --bad-ink:#8c2b2b; --bad-line:#f0c4c4;
+  --ok:#0e6e5c; --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101614; --card:#1a211f; --ink:#e6efec; --muted:#9db3ad; --line:#2c3834;
+    --accent:#2ea88d; --accent-ink:#06231c; --accent-soft:#1d2f2a;
+    --warn-bg:#33290f; --warn-ink:#eec987; --warn-line:#57471c;
+    --bad-bg:#361a1a; --bad-ink:#f0a8a8; --bad-line:#5c2e2e;
+    --ok:#2ea88d;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:17px;line-height:1.6;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+main{max-width:560px;margin:0 auto;padding:20px 16px 118px}
+h1{font-size:1.55rem;line-height:1.3;margin:0 0 4px;font-weight:900}
+.lede{color:var(--muted);margin:0 0 8px;font-size:1rem}
+.privacy{color:var(--muted);margin:0 0 18px;font-size:.92rem;line-height:1.55}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 12px;font-weight:700}
+details>summary{
+  min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  font-size:1.1rem;font-weight:700;list-style:none;
+}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"›";margin-left:auto;font-size:1.4rem;line-height:1;color:var(--muted);transition:transform .15s ease}
+details[open]>summary::after{transform:rotate(90deg)}
+.sum-note{font-size:.92rem;font-weight:500;color:var(--muted);text-align:right}
+.details-body{padding-top:10px}
+.sub-details{margin-top:14px}
+.sub-details>summary{min-height:44px;font-size:1rem;font-weight:600;color:var(--muted)}
+.icon-details{margin-top:8px;border-top:1px solid var(--line)}
+.icon-details>summary{min-height:42px;font-size:.94rem;font-weight:600;color:var(--muted)}
+.icon-details>summary svg{width:19px;height:19px;flex:none}
+.icon-details .details-body{font-size:.94rem;white-space:pre-wrap;word-break:break-word}
+.icon-details .details-body p{margin:0 0 8px}
+.icon-details .details-body ul{margin:0;padding-left:1.5em}
+.icon-details .details-body li{margin:0 0 8px}
+.notice-dialog{max-width:min(520px,calc(100vw - 28px));max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px}
+.notice-dialog::backdrop{background:rgba(0,0,0,.6)}
+.note{font-size:.95rem;color:var(--muted);margin:10px 0 0;word-break:break-word}
+.alert{border-radius:12px;padding:12px 14px;font-size:1rem;margin:12px 0 0;display:none;word-break:break-word}
+.alert.warn{display:block;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}
+.alert.bad{display:block;background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--bad-line)}
+.alert.ok{display:block;background:var(--accent-soft);color:var(--ink);border:1px solid var(--line)}
+button,select,input,textarea{font:inherit;border-radius:12px}
+button{
+  width:100%;min-height:56px;padding:12px 16px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:1.05rem;
+}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1.12rem;min-height:60px}
+button.auto{width:auto;flex:none}
+button.small{width:auto;min-height:44px;padding:8px 14px;font-size:.98rem}
+button.danger{color:var(--bad-ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.stack{display:grid;gap:10px;margin-top:14px}
+.row{display:flex;gap:10px;align-items:stretch}
+.row .grow{flex:1;min-width:0}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field>span{font-weight:600}
+.field .hint{font-weight:400;font-size:.92rem;color:var(--muted)}
+input[type="text"],input[type="password"],input[type="number"],select,textarea{
+  width:100%;font-size:17px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);padding:12px 14px;line-height:1.5;
+}
+select{min-height:54px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+textarea{resize:vertical;line-height:1.7}
+#inputText{min-height:170px}
+#outputText{min-height:230px;background:var(--accent-soft);border-color:transparent}
+#importText{min-height:110px}
+#seatInput{width:92px;flex:none;text-align:center}
+.parse-box{
+  border-radius:12px;padding:12px 14px;margin-top:12px;font-size:1.02rem;
+  background:var(--accent-soft);word-break:break-word;
+}
+.parse-box.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.parse-box.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.parse-box .who{font-weight:800}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:.92rem;color:var(--muted);margin-top:8px}
+#voiceBtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+#voiceBtn svg{width:22px;height:22px;flex:none}
+#voiceBtn.listening{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:#c0392b;flex:none;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+ul.plain{list-style:none;margin:12px 0 0;padding:0}
+ul.plain>li{
+  display:flex;align-items:center;gap:8px;padding:10px 0;
+  border-top:1px solid var(--line);
+}
+ul.plain>li:first-child{border-top:none}
+.seat-badge{font-weight:800;min-width:58px;flex:none}
+.li-main{flex:1;min-width:0;word-break:break-word}
+.li-sub{font-size:.9rem;color:var(--muted)}
+.record-body{padding:4px 0 12px}
+.record-text{white-space:pre-wrap;word-break:break-word;background:var(--accent-soft);border-radius:12px;padding:14px}
+.record-original{white-space:pre-wrap;word-break:break-word;color:var(--muted);margin-top:10px;font-size:.98rem}
+.original{border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;color:var(--muted);margin-top:8px}
+.empty{color:var(--muted);margin:12px 0 0}
+footer{font-size:.92rem;color:var(--muted);text-align:center;padding:6px 0;line-height:1.6}
+[hidden]{display:none!important}
+#importConflictChoices {overflow-wrap:anywhere}
+#importConflictChoices p {white-space:pre-wrap;margin:6px 0}
+#importConflictChoices details {margin:8px 0 16px}
+.page-title{font-size:1.4rem;font-weight:900;margin:0 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+button.chip{
+  width:auto;min-height:44px;padding:8px 14px;border-radius:999px;
+  font-size:.95rem;font-weight:600;background:var(--card);
+  display:inline-flex;align-items:center;gap:6px;
+}
+button.chip.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+button.link-btn{
+  width:auto;min-height:44px;padding:6px 4px;border:none;background:none;
+  color:var(--accent);font-size:.95rem;font-weight:600;text-decoration:underline;
+}
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.tabbar-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+button.tab{
+  position:relative;width:auto;min-height:62px;padding:8px 2px 6px;border:none;border-radius:0;
+  background:none;color:var(--muted);font-size:.82rem;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+button.tab svg{width:24px;height:24px}
+button.tab.active{color:var(--accent)}
+button.tab.active::before{
+  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:52px;height:34px;border-radius:999px;background:var(--accent-soft);z-index:-1;
+}
+.tab-badge{
+  position:absolute;top:4px;left:calc(50% + 6px);min-width:20px;height:20px;
+  padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font-size:.72rem;font-weight:800;line-height:20px;text-align:center;
+}
+.tab-badge[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){
+  .rec-dot{animation:none}
+  details>summary::after{transition:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="alert" id="storageAlert" role="alert" style="margin:0 0 14px"></div>
+
+  <div class="page" id="page-main">
+  <h1>輔導紀錄小助手</h1>
+  <p class="lede">先喊座號，再口述內容，AI 整理成輔導紀錄。</p>
+  <div class="chips">
+    <button type="button" class="chip" id="rosterChip"></button>
+    <button type="button" class="chip" id="modelChip"></button>
+  </div>
+
+
+
+  <section aria-labelledby="h-input">
+    <h2 id="h-input">輸入內容</h2>
+    <button type="button" id="voiceBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+      <span id="voiceBtnText">口說輸入</span>
+    </button>
+    <p class="note" id="voiceNote" style="margin:0 0 12px" hidden></p>
+    <textarea id="inputText" aria-label="輸入輔導內容" placeholder="先說座號，再輸入輔導內容"></textarea>
+    <div class="parse-box" id="parseBox" aria-live="polite" hidden></div>
+    <div class="meta"><span id="charCount">0 字</span></div>
+    <details class="icon-details" id="privacyDetails">
+      <summary aria-label="個資檢核與資料傳送資訊"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.5 8 9 10 5.5-2 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>個資檢核</span></summary>
+      <div class="details-body" id="privacyBody"></div>
+    </details>
+    <div class="stack">
+      <button type="button" class="primary" id="generateBtn">AI 整理成輔導紀錄</button>
+      <div class="row">
+        <button type="button" class="grow" id="clearInputBtn">清除輸入</button>
+      </div>
+    </div>
+    <div class="alert" id="runAlert" role="alert"></div>
+  </section>
+
+  <section aria-labelledby="h-output">
+    <h2 id="h-output">結果</h2>
+    <label class="field"><span>紀錄標題</span><span class="row"><input id="titleInput" class="grow" type="text" maxlength="120" placeholder="AI 建議標題，可自行修改" aria-label="輔導紀錄標題"><button type="button" class="small auto" id="copyTitleBtn" aria-label="複製紀錄標題" disabled>複製標題</button></span></label>
+    <textarea id="outputText" placeholder="整理後的輔導紀錄會出現在這裡，可直接編輯。" aria-label="整理結果（可編輯）"></textarea>
+    <div class="meta"><span id="resultMeta"></span><span id="outCount"></span></div>
+    <div class="stack">
+      <button type="button" class="primary" id="saveRecordBtn" disabled>存入本機紀錄</button>
+      <button type="button" id="copyBtn" disabled>複製正文</button>
+    </div>
+    <details class="icon-details" id="strategyDetails"><summary aria-label="輔導策略"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>輔導策略</span></summary><div class="details-body" id="strategyBody"></div></details>
+    <details class="icon-details" id="reviewDetails"><summary aria-label="專業書寫檢核"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 2h11l5 5v15H4zM14 2v6h6M8 12h8M8 16h7"/></svg><span>專業書寫檢核</span></summary><div class="details-body" id="reviewBody"></div></details>
+    <details class="icon-details" id="missingDetails"><summary aria-label="建議補充資訊"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 3H9c0-1 0-2-1-3Z"/></svg><span>建議補充資訊</span></summary><div class="details-body" id="missingBody"></div></details>
+  </section>
+
+  </div>
+
+  <div class="page" id="page-roster" hidden>
+  <h2 class="page-title">學生名單</h2>
+  <section aria-label="學生名單">
+        <p class="note" style="margin:0 0 14px">學生名單儲存於本機瀏覽器。AI 整理前會將可辨識的學生姓名及座號轉為代稱，完成後再於本機還原姓名。完整名單不會傳送至 AI 服務商。</p>
+        <button type="button" id="pickRoster" class="primary">從 CSV 或 Excel 匯入名單</button>
+        <input type="file" hidden id="rosterFile" accept=".csv,.xlsx">
+        <div class="hint" style="margin:8px 0 16px">欄名用「座號」「姓名」，Excel 請用 .xlsx。<button id="rosterSample" type="button" class="small">下載 CSV 範例</button></div>
+        <div class="field">
+          <span>新增／編輯學生</span>
+          <div class="row">
+            <input type="number" id="seatInput" placeholder="座號" min="1" max="999" inputmode="numeric" aria-label="座號">
+            <input type="text" id="studentNameInput" class="grow" placeholder="姓名" autocomplete="off" aria-label="學生姓名">
+            <button type="button" class="auto" id="addStudentBtn">加入</button>
+          </div>
+          <span class="hint">座號已存在時會更新姓名。</span>
+        </div>
+        <details class="sub-details">
+          <summary>貼上名單一次匯入</summary>
+          <div class="details-body">
+            <textarea id="importText" placeholder="每行一位，例：&#10;1 王小明&#10;2,陳小華&#10;3、林小美" aria-label="貼上學生名單"></textarea>
+            <div class="stack">
+              <button type="button" id="importBtn">匯入名單</button>
+            </div>
+          </div>
+        </details>
+        <div class="alert" id="rosterAlert" role="alert"></div>
+        <p class="empty" id="rosterEmpty">尚無學生。可匯入檔案、貼上名單或逐筆加入。</p>
+        <ul class="plain" id="rosterList"></ul>
+  </section>
+  </div>
+
+  <div class="page" id="page-settings" hidden>
+  <h2 class="page-title">設定</h2>
+  <section aria-label="模型設定">
+        <label class="field"><span>API 供應商</span>
+          <select id="providerSelect">
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="claude">Anthropic Claude</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>API Key</span>
+          <div class="row">
+            <input type="password" id="apiKeyInput" class="grow" placeholder="貼上你的 API Key" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button type="button" class="auto" id="toggleKeyBtn">顯示</button>
+          </div>
+          <span class="hint" id="keyHint">Key 只存在這支手機，請求直接送到你選的供應商。</span>
+        </div>
+        <button type="button" id="testBtn">測試連線（抓模型清單）</button>
+        <div class="alert" id="testAlert" role="alert"></div>
+        <div class="field" style="margin-top:14px">
+          <span>模型</span>
+          <select id="modelSelect" aria-label="選擇模型"></select>
+          <input type="text" id="modelInput" hidden placeholder="手動輸入模型名稱" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="手動輸入模型名稱">
+          <span class="hint" id="modelHint">填好 Key 按「測試連線」，成功後自動抓模型清單，用下拉選單選。</span>
+          <span><button type="button" class="link-btn" id="manualModelBtn">手動輸入模型名稱</button></span>
+        </div>
+        <label class="field"><span><input type="checkbox" id="rememberKey"> 記住 API Key</span><span class="hint">未勾選時，關閉分頁後須重新輸入金鑰。</span></label>
+        <button type="button" id="clearKeyBtn">清除目前 API Key</button>
+  </section>
+  <section aria-label="操作說明與使用須知">
+    <details class="sub-details"><summary>操作說明</summary><div class="details-body" id="helpBody"></div></details>
+    <details class="sub-details"><summary>使用須知</summary><div class="details-body" id="noticeBody"></div></details>
+    <details class="sub-details"><summary>語音辨識設定</summary><div class="details-body"><button type="button" id="installLocalSpeechBtn">檢查或安裝本機繁中語音套件</button><p class="note" id="localSpeechStatus"></p></div></details>
+    <details class="sub-details"><summary>本機資料保護</summary><div class="details-body">
+      <p class="note" id="vaultStatus"></p>
+      <button type="button" id="lockVaultBtn">立即鎖定資料</button>
+      <label class="field"><span>變更資料保護密碼</span><input type="password" id="newVaultPassword" autocomplete="new-password" placeholder="新密碼至少 8 字元"></label>
+      <label class="field"><span>再次輸入新密碼</span><input type="password" id="newVaultPasswordConfirm" autocomplete="new-password"></label>
+      <button type="button" id="changeVaultPasswordBtn">變更密碼</button>
+      <button type="button" id="exportVaultBtn">下載加密備份（不含 API Key）</button>
+      <label class="field"><span>還原加密備份</span><input type="file" id="vaultBackupFile" accept=".json,application/json"></label>
+      <label class="field"><span>備份檔密碼</span><input type="password" id="vaultBackupPassword" autocomplete="off"></label>
+      <button type="button" id="importVaultBtn">還原備份資料</button>
+      <p class="note" id="storageStatus"></p>
+      <button type="button" id="persistStorageBtn">申請持久化儲存</button>
+      <p class="note" id="pwaStatus"></p>
+    </div></details>
+    <button type="button" id="clearPersonalBtn" class="danger">清除名單與個人設定</button>
+    <div class="alert" id="settingsAlert" role="alert"></div>
+  </section>
+  </div>
+
+  <div class="page" id="page-records" hidden>
+  <h2 class="page-title" id="h-records">本機紀錄</h2>
+  <section id="recordsSection" aria-labelledby="h-records">
+    <p class="note" id="recordsCount" style="margin-top:0"></p>
+    <div class="row" role="group" aria-label="紀錄篩選"><button type="button" class="small grow" data-record-filter="all">全部</button><button type="button" class="small grow" data-record-filter="pending">待登錄</button><button type="button" class="small grow" data-record-filter="registered">已登錄</button></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="small grow" id="expandAllBtn">全部展開</button><button type="button" class="small grow" id="collapseAllBtn">全部收合</button></div>
+    <p class="empty" id="recordsEmpty">尚無紀錄。產生結果後按「存入本機紀錄」。</p>
+    <ul class="plain" id="recordsList"></ul>
+    <div class="stack">
+      <label class="field"><span>檔案加解密密碼</span><span class="row"><input type="password" id="filePassword" class="grow" autocomplete="off" placeholder="至少 12 字元"><button type="button" id="toggleFilePasswordBtn" class="small auto">顯示</button></span></label>
+      <label class="field"><span>再次輸入密碼（匯出時）</span><input type="password" id="filePasswordConfirm" autocomplete="off"></label>
+      <button type="button" id="generateFilePasswordBtn" class="small">產生安全亂數密碼</button>
+      <button type="button" id="exportExcelBtn" class="primary">匯出加密 Excel</button>
+      <button type="button" id="exportEncryptedCsvBtn">匯出加密 CSV</button>
+      <button type="button" id="importEncryptedCsvBtn">匯入加密 CSV</button>
+      <input type="file" id="encryptedCsvFile" accept=".enc,.csv.enc,application/json" hidden>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
+      <button type="button" id="clearRecordsBtn" class="danger" disabled>清除全部紀錄</button>
+    </div>
+    <div class="alert" id="recordsAlert" role="alert"></div>
+  </section>
+
+  <section id="recordEditor" hidden aria-label="編輯既有紀錄">
+    <h2>編輯既有紀錄</h2>
+    <p class="note" id="editorMeta"></p>
+    <label class="field"><span>紀錄日期</span><input type="date" id="editorRecordDate"></label>
+    <label class="field"><span>學生座號</span><input type="number" id="editorSeat" min="1" max="999"></label>
+    <label class="field"><span>學生姓名</span><input type="text" id="editorName"></label>
+    <label class="field"><span>紀錄標題</span><input type="text" id="editorTitle"></label>
+    <label class="field"><span>輔導紀錄正文</span><textarea id="editorBody" rows="9"></textarea></label>
+    <label class="field"><span>輔導策略</span><textarea id="editorStrategy" rows="4"></textarea></label>
+    <label class="field"><span>建議補充資訊</span><textarea id="editorAdditional" rows="4"></textarea></label>
+    <label class="field"><span>原始輸入（更正時保留初始版本）</span><textarea id="editorOriginal" rows="4"></textarea></label>
+    <label class="field"><span><input type="checkbox" id="editorRegistered"> 已確認登錄校務系統</span></label>
+    <div class="row"><button type="button" id="saveRecordEditBtn" class="primary grow">儲存修改</button><button type="button" id="cancelRecordEditBtn" class="grow">取消修改</button></div>
+    <div class="alert" id="editorAlert" role="alert"></div>
+  </section>
+
+  <footer>紀錄保存在本機加密資料庫。請定期下載加密備份，並妥善保管檔案密碼。</footer>
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="主要分頁">
+  <div class="tabbar-inner">
+    <button type="button" class="tab active" data-tab="main" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>整理</span>
+    </button>
+    <button type="button" class="tab" data-tab="roster" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 15.2c2.4.3 4.2 1.9 5 4.8"/></svg>
+      <span>名單</span>
+    </button>
+    <button type="button" class="tab" data-tab="records" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3Z"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M10 15h4"/></svg>
+      <span>已存紀錄</span>
+      <span class="tab-badge" id="recordsBadge" hidden></span>
+    </button>
+    <button type="button" class="tab" data-tab="settings" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+      <span>設定</span>
+    </button>
+  </div>
+</nav>
+<dialog id="firstNotice" class="notice-dialog" aria-labelledby="firstNoticeTitle"><h2 id="firstNoticeTitle">使用須知</h2><div id="firstNoticeBody"></div><button type="button" id="acceptNoticeBtn" class="primary">我已閱讀，開始使用</button></dialog>
+<dialog id="vaultDialog" class="notice-dialog" aria-labelledby="vaultDialogTitle"><h2 id="vaultDialogTitle">解鎖本機資料</h2><p class="note" id="vaultDialogNote"></p><label class="field"><span>資料保護密碼</span><input type="password" id="vaultPassword" autocomplete="current-password"></label><label class="field" id="vaultConfirmField" hidden><span>再次輸入密碼</span><input type="password" id="vaultPasswordConfirm" autocomplete="new-password"></label><button type="button" class="primary" id="vaultSubmitBtn">解鎖</button><div class="alert" id="vaultAlert" role="alert"></div></dialog>
+<dialog id="importRecordsDialog" class="notice-dialog" aria-labelledby="importRecordsTitle"><h2 id="importRecordsTitle">確認匯入紀錄</h2><p id="importRecordsSummary"></p><div id="importConflictChoices"></div><div class="row"><button type="button" id="confirmImportRecordsBtn" class="primary grow">確認匯入</button><button type="button" id="cancelImportRecordsBtn" class="grow">取消</button></div><div class="alert" id="importRecordsAlert" role="alert"></div></dialog>
+
+<dialog id="rosterPreview" class="notice-dialog" aria-labelledby="rosterPreviewTitle">
+  <h2 id="rosterPreviewTitle">確認匯入學生名單</h2>
+  <label class="field" id="sheetField" hidden><span>選擇工作表</span><select id="rosterSheet"></select></label>
+  <p class="note" id="rosterSummary" role="status"></p>
+  <div id="rosterRows" style="max-height:36vh;overflow:auto;overflow-wrap:anywhere"></div>
+  <div class="alert" id="rosterProblem" role="alert"></div>
+  <div class="row" style="margin-top:12px"><button id="cancelRoster" type="button" class="auto">取消</button><button id="saveRosterFile" type="button" class="primary grow">確認匯入</button></div>
+</dialog>
+<script src="./vault.js"></script>
+<script src="./vendor/xlsx-populate.min.js"></script>
+<script>
+"use strict";
+/* CORE-BEGIN 純邏輯：不碰 DOM，可獨立測試 */
+var CN_DIGITS = {"零":0,"〇":0,"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+var CN_CHARS = "零〇一二兩三四五六七八九十百";
+
+function cnToNumber(s){
+  if(!s) return null;
+  var result = 0, tmp = 0, seen = false;
+  for(var i=0;i<s.length;i++){
+    var ch = s[i];
+    if(ch in CN_DIGITS){ tmp = CN_DIGITS[ch]; seen = true; }
+    else if(ch === "十" || ch === "百"){
+      if(tmp === 0) tmp = 1;
+      result += tmp * (ch === "十" ? 10 : 100);
+      tmp = 0; seen = true;
+    }else return null;
+  }
+  result += tmp;
+  return seen ? result : null;
+}
+function numberToCn(n){
+  var d = ["零","一","二","三","四","五","六","七","八","九"];
+  if(n < 10) return d[n];
+  if(n < 100){
+    var tens = Math.floor(n/10), ones = n % 10;
+    return (tens === 1 ? "" : d[tens]) + "十" + (ones ? d[ones] : "");
+  }
+  var hundreds = Math.floor(n/100), rest = n % 100;
+  if(rest === 0) return d[hundreds] + "百";
+  if(rest < 10) return d[hundreds] + "百零" + d[rest];
+  return d[hundreds] + "百" + numberToCn(rest);
+}
+
+/* 輸入必須先說座號，由系統解析（不是 AI 判斷）。
+   支援：5號／第5號／座號5／座號5號／座號是5號／五號／座號五／十五號／
+         5，…／五，…（裸座號後面必須有分隔，避免把內容開頭的數字誤認） */
+function parseSeatInput(raw){
+  var text = String(raw == null ? "" : raw)
+    .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/　/g, " ")
+    .trim();
+  if(!text) return { error:"empty" };
+  if(/^第?\s*[零〇一二兩三四五六七八九十百\d]{1,4}\s*月/.test(text) ||
+     /^\d{1,4}\s*[/／]\s*\d{1,2}/.test(text)) return { error:"date-first" };
+  var cn = "[" + CN_CHARS + "]+";
+  var patterns = [
+    { re:new RegExp("^(?:學生\\s*)?(?:座號\\s*(?:是)?\\s*)?第?\\s*(\\d{1,3})\\s*號(?:學生|同學)?\\s*"), num:true },
+    { re:new RegExp("^(?:學生\\s*)?座號\\s*(?:是)?\\s*第?\\s*(\\d{1,3})\\s*"), num:true },
+    { re:new RegExp("^(?:學生\\s*)?(?:座號\\s*(?:是)?\\s*)?第?\\s*(" + cn + ")\\s*號(?:學生|同學)?\\s*"), num:false },
+    { re:new RegExp("^(?:學生\\s*)?座號\\s*(?:是)?\\s*第?\\s*(" + cn + ")\\s*"), num:false },
+    { re:/^(\d{1,3})(?=[\s，,、。：:；;、])\s*/, num:true },
+    { re:new RegExp("^(" + cn + ")(?=[\\s，,、。：:；;、])\\s*"), num:false },
+    { re:/^(\d{1,3})$/, num:true },
+    { re:new RegExp("^(" + cn + ")$"), num:false }
+  ];
+  for(var i=0;i<patterns.length;i++){
+    var m = text.match(patterns[i].re);
+    if(!m) continue;
+    var seat = patterns[i].num ? parseInt(m[1], 10) : cnToNumber(m[1]);
+    if(!seat || seat < 1 || seat > 999) return { error:"bad-seat" };
+    var content = text.slice(m[0].length)
+      .replace(/^[\s，,、。：:；;、\-—]+/, "").trim();
+    if(!content) return { error:"no-content", seat:seat };
+    return { seat:seat, content:content };
+  }
+  return { error:"no-seat" };
+}
+
+/* 解析 + 查名單；查無座號一律阻擋，不送 API */
+function validateInput(raw, students){
+  var parsed = parseSeatInput(raw);
+  if(parsed.error) return parsed;
+  var list = students || [];
+  for(var i=0;i<list.length;i++){
+    if(list[i].seat === parsed.seat){
+      return { seat:parsed.seat, name:list[i].name, content:parsed.content };
+    }
+  }
+  return { error:"not-found", seat:parsed.seat, content:parsed.content };
+}
+
+/* 貼上名單匯入：每行「座號 姓名」或「座號,姓名」，也接受 座號、姓名／座號號姓名 */
+function parseRosterImport(text){
+  var entries = [], skipped = [], bySeat = {};
+  String(text == null ? "" : text).split(/\r?\n/).forEach(function(line){
+    var s = line.trim();
+    if(!s) return;
+    var m = s.match(/^(\d{1,3})\s*號?\s*[,，、\t ]\s*(.+)$/) ||
+            s.match(/^(\d{1,3})\s*號\s*(.+)$/);
+    if(!m){ skipped.push(s); return; }
+    var seat = parseInt(m[1], 10);
+    var name = m[2].trim();
+    if(!seat || seat < 1 || !name){ skipped.push(s); return; }
+    bySeat[seat] = { seat:seat, name:name };
+  });
+  Object.keys(bySeat).forEach(function(k){ entries.push(bySeat[k]); });
+  entries.sort(function(a,b){ return a.seat - b.seat; });
+  return { entries:entries, skipped:skipped };
+}
+
+/* 生成後在本機把座號換成姓名；15號 不會被 5號 誤傷 */
+function replaceSeatWithName(text, seat, name){
+  var out = String(text == null ? "" : text);
+  var cnSeat = numberToCn(seat);
+  function rep(re){
+    out = out.replace(re, function(){ return name; });
+  }
+  rep(new RegExp("座號\\s*" + seat + "(?!\\d)", "g"));
+  rep(new RegExp("第\\s*" + seat + "\\s*號", "g"));
+  out = out.replace(new RegExp("(^|[^\\d])" + seat + "\\s*號", "g"),
+    function(all, pre){ return pre + name; });
+  rep(new RegExp("座號\\s*" + cnSeat + "(?![" + CN_CHARS + "])", "g"));
+  out = out.replace(new RegExp("(^|[^\\d" + CN_CHARS + "])" + cnSeat + "\\s*號", "g"),
+    function(all, pre){ return pre + name; });
+  return out;
+}
+
+function todayStr(date){
+  var d = date || new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function formatDateTime(ts){
+  var d = new Date(ts);
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return todayStr(d) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* 提示詞：教師原 n8n workflow 的 system prompt 全文。
+   只送座號與口述內容，不送姓名；今日日期（Asia/Taipei）附在使用者訊息，
+   讓「昨天」等相對時間能轉換成日期。 */
+var SYSTEM_PROMPT = `# 角色與任務
+你是國小教師的輔導紀錄書寫與檢核助手。只整理教師提供的內容，忠於原有事件、已知資訊與教師實際採取的處理措施。以正式、自然、中性、易讀的教育專業語氣撰寫。不得為了避免爭議而弱化或省略重要事實。
+
+# 事實邊界
+不得捏造事件、時間、地點、學生說法、家長反應、心理狀態、診斷、教師處置或後續追蹤。保留學生直接引述的原意；將他人轉述明確標為轉述，不寫成教師親見事實。教師推測不得改寫為已確認事實。資訊不足時列入 missing_information，不自行填補。
+相對日期只在能依使用者訊息所給的台北今日日期明確換算時換算；日期不明時保留原說法並提醒補充。不得使用固定範例日期代替實際日期。
+
+# 學生代稱
+使用者訊息中的 STUDENT_ 加三位數字是本次請求的學生代稱。輸出只使用原樣代稱，不猜測姓名、不改成原始座號、不新增不存在的代稱。日期、時間、次數不是代稱。
+
+# 專業書寫檢核
+依完整語境檢視主觀評價、人格標籤、動機推測、情緒化與絕對化描述、未經確認的診斷、家庭負面評價、模糊行為、事實與推論混淆及資訊來源不明。區分教師觀察、學生直接引述、他人轉述和教師推測；命中敏感字詞不一定是不當用詞。每個 review_items 說明可能爭議與不編造事實的修正方向，不做法律或行政責任判斷，也不對人評分。
+
+# 輸出
+一次回應完成標題、紀錄整理、已執行輔導措施、語意檢核與補充提醒。只輸出一個可解析的 JSON 物件，不使用 Markdown 或其他文字。五個必要欄位及型別如下：
+{"title":"簡短客觀的事件標題","record":"可直接編輯的完整輔導紀錄正文","strategies":["原始描述中已執行的措施"],"review_items":[{"original_text":"原始用詞或描述","category":"類型","explanation":"提醒原因","suggestion":"修正方向"}],"missing_information":["建議教師補充的資訊"]}
+title 約 10 至 30 個中文字，依事件彈性調整；忠於原始描述，不新增事件、動機、原因或負面人格標籤，不把引述寫成已確認事實。標題中的學生也只使用原樣代稱；同姓學生或姓氏不明時保留代稱，避免身分混淆。沒有項目時用空陣列。title 與 record 不得空白。record 須保留教師已描述的重要處理措施，不能因 strategies 另列而省略。strategies 只列實際已執行的措施；預定但尚未執行的措施應在正文中明確保留其預定狀態。
+`;
+
+function taipeiTodayCn(date){
+  var d = date || new Date();
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone:"Asia/Taipei", year:"numeric", month:"numeric", day:"numeric"
+    }).formatToParts(d);
+    var y = "", m = "", day = "";
+    parts.forEach(function(part){
+      if(part.type === "year") y = part.value;
+      else if(part.type === "month") m = part.value;
+      else if(part.type === "day") day = part.value;
+    });
+    if(y && m && day) return y + "年" + Number(m) + "月" + Number(day) + "日";
+  }catch(e){}
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+
+function buildPrompt(seat, content, todayCn){
+  var user = "今天是" + (todayCn || taipeiTodayCn()) + "。\n" +
+    "主要學生代稱：STUDENT_" + String(seat).padStart(3,"0") + "\n" +
+    "教師輸入：" + content;
+  return { system:SYSTEM_PROMPT, user:user };
+}
+
+function preparePrivacy(raw, students){
+  var text = String(raw == null ? "" : raw).replace(/[０-９]/g,function(c){
+    return String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+  });
+  if(/STUDENT_[A-Za-z0-9_]+|__SAFE_SPAN_\d+__/.test(text)) throw new Error("輸入已有系統代稱，請先確認內容");
+  var matches = [], byName = {}, bySeat = {};
+  (students || []).forEach(function(st){
+    var name = String(st && st.name || "").trim();
+    var seat = Number(st && st.seat);
+    if(name.length < 2 || !Number.isInteger(seat) || seat < 1 || seat > 999) return;
+    if(byName[name] && byName[name] !== seat) throw new Error("名單中有重複姓名及不同座號，請先確認名單");
+    byName[name] = seat;
+    bySeat[seat] = name;
+  });
+  function tokenFor(seat){
+    var token = "STUDENT_" + String(seat).padStart(3,"0");
+    if(!matches.some(function(x){return x.token===token;})){
+      matches.push({name:bySeat[seat],seat:seat,token:token});
+    }
+    return token;
+  }
+  var protectedSpans = [];
+  var cnNum = "[零〇一二兩三四五六七八九十百\\d]{1,4}";
+  var dateRe = new RegExp("(?:(?:\\d{4}|"+cnNum+")年\\s*)?"+cnNum+"月\\s*"+cnNum+
+    "(?:[、,，]\\s*"+cnNum+")?(?:日|號)?(?:\\s*至\\s*"+cnNum+"(?:日|號))?|(?:\\d{4}[/／.-])?\\d{1,2}[/／.-]\\d{1,2}(?:[/／.-]\\d{1,2})?|\\d{1,2}點\\d{0,2}分?|教室(?:編號)?\\s*\\d{1,3}號|\\d{1,3}號教室","g");
+  text = text.replace(dateRe,function(span){
+    var marker = "__SAFE_SPAN_"+protectedSpans.length+"__";
+    protectedSpans.push(span); return marker;
+  });
+  var seatNum = "(?:\\d{1,3}|[零〇一二兩三四五六七八九十百]{1,5})";
+  var seatRe = new RegExp("(?:座號\\s*(?:是)?\\s*第?\\s*("+seatNum+")\\s*號?(?:學生|同學)?|第\\s*("+seatNum+")\\s*號\\s*(?:學生|同學)?|("+seatNum+")\\s*號\\s*(?:學生|同學)?)","g");
+  text = text.replace(seatRe,function(all,a,b,c){
+    var rawSeat = a || b || c;
+    var seat = /^\d+$/.test(rawSeat) ? Number(rawSeat) : cnToNumber(rawSeat);
+    if(!seat || !bySeat[seat]) throw new Error("內文座號 "+rawSeat+" 查無對應名單，請先確認");
+    return tokenFor(seat);
+  });
+  var names = Object.keys(byName).filter(function(name){return text.indexOf(name)!==-1;})
+    .sort(function(a,b){return b.length-a.length;});
+  if(names.length){
+    var re = new RegExp(names.map(function(n){ return n.replace(/[.*+?^$()|[\]{}\\]/g,"\\$&"); }).join("|"),"g");
+    text = text.replace(re,function(name){ return tokenFor(byName[name]); });
+  }
+  protectedSpans.forEach(function(span,i){ text=text.replace("__SAFE_SPAN_"+i+"__",span); });
+  if(matches.some(function(x){ return text.indexOf(x.name) !== -1; })){
+    throw new Error("姓名替換未完成，已停止傳送");
+  }
+  return { text:text, matches:matches };
+}
+function restoreAliases(text, mapping){
+  return String(text == null ? "" : text).replace(/STUDENT_[A-Za-z0-9_]+/g,function(token){
+    var m = (mapping || []).find(function(x){ return x.token === token; });
+    if(!m) throw new Error("AI 回傳未知或不完整的學生代稱 "+token+"，請確認後重新整理");
+    return m.name;
+  });
+}
+function parseStructuredResult(raw){
+  var text = String(raw || "").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  var data;
+  try{ data = JSON.parse(text); }catch(e){ throw new Error("AI 回應不是有效的 JSON，請重試或更換模型"); }
+  if(!data || typeof data !== "object" || Array.isArray(data) || typeof data.title !== "string" || !data.title.trim() ||
+     typeof data.record !== "string" || !data.record.trim() ||
+     !Array.isArray(data.strategies) || !Array.isArray(data.review_items) || !Array.isArray(data.missing_information)){
+    throw new Error("AI 回應欄位不完整，請重試或更換模型");
+  }
+  if(data.strategies.some(function(x){return typeof x!=="string";}) ||
+     data.missing_information.some(function(x){return typeof x!=="string";}) ||
+     data.review_items.some(function(x){
+       return !x || typeof x!=="object" || Array.isArray(x) ||
+         ["original_text","category","explanation","suggestion"].some(function(k){return typeof x[k]!=="string";});
+     })) throw new Error("AI 回傳的資料格式不完整，請重新整理或更換模型。原始輸入已保留");
+  return data;
+}
+var REVIEW_RULE_GROUPS = [
+  {category:"主觀評價",words:"態度惡劣|態度不佳|不知悔改|不受教|不懂事|很糟|表現很差|沒有誠意",
+   reason:"可能將觀察與評價混在一起",suggestion:"標明實際觀察、時間及資訊來源"},
+  {category:"人格標籤",words:"懶惰|自私|問題學生|沒救|頑劣|任性|壞孩子|愛說謊",
+   reason:"可能將單次表現概括為人格特質",suggestion:"描述本次具體行為，不推論固定特質"},
+  {category:"動機推測",words:"故意|存心|惡意|挑釁|報復|刻意引起注意|就是想惹事",
+   reason:"行為動機可能尚未確認",suggestion:"記錄可觀察行為或註明當事人說法"},
+  {category:"情緒化描述",words:"無理取鬧|不可理喻|太誇張|胡鬧|荒唐|氣死人|很可惡",
+   reason:"情緒性詞語可能遮蔽事件細節",suggestion:"保留已發生事件，改述具體情況"},
+  {category:"絕對化用詞",words:"永遠|每次都|總是|從來不|完全不|屢勸不聽|一向如此",
+   reason:"可能超出已掌握的觀察範圍",suggestion:"寫出已確認的次數、期間或情境"},
+  {category:"未確認診斷",words:"有病|精神異常|有過動症|心理有問題|憂鬱症|自閉症|人格障礙",
+   reason:"可能暗示未經確認的診斷",suggestion:"僅記錄已知事實及正式來源，不自行診斷"},
+  {category:"家庭負面評價",words:"家長不管|缺乏管教|家庭功能不佳|家教不好|家庭有問題|父母失職|沒人關心",
+   reason:"家庭情形或責任可能未經確認",suggestion:"記錄實際聯繫結果並標明來源"},
+  {category:"模糊行為描述",words:"情緒失控|行為異常|搗亂|不配合|不守規矩|一直鬧|表現異常",
+   reason:"行為細節不夠明確",suggestion:"若已有資料，補充可觀察的行為；不足時提醒補充"},
+  {category:"事實與推論混淆",words:"說謊|裝病|裝可憐|找藉口|逃避責任|假裝不知道|故作無辜",
+   reason:"可能將推測寫成已確認事實",suggestion:"區分觀察、引述與推測，不自行補證"},
+  {category:"過度概括",words:"暴力傾向|品行不良|沒有同理心|人際關係差|容易失控|完全不尊重人|習慣欺負人",
+   reason:"可能由有限事件推論長期特質",suggestion:"限定在已記錄事件及具體行為"}
+];
+var REVIEW_WORDS = REVIEW_RULE_GROUPS.reduce(function(all,group){
+  group.words.split("|").forEach(function(word){
+    all.push({word:word,category:group.category,reason:group.reason,suggestion:group.suggestion});
+  });
+  return all;
+},[]);
+function localReview(text){
+  var items = [];
+  REVIEW_WORDS.forEach(function(rule){
+    if(String(text).indexOf(rule.word) !== -1) items.push({
+      original_text:rule.word,category:rule.category,explanation:rule.reason,
+      suggestion:rule.suggestion,source:"本機初步檢核"
+    });
+  });
+  return items;
+}
+
+/* 解析新格式三段；解析不到的段落留空，全文另外保留 */
+function parseRecordSections(text){
+  var t = String(text == null ? "" : text);
+  function grab(re){
+    var m = t.match(re);
+    return m ? m[1].replace(/\s*---\s*$/, "").trim() : "";
+  }
+  return {
+    record: grab(/【輔導紀錄】\s*([\s\S]*?)(?=\s*(?:---\s*)?【(?:輔導策略|建議補充資訊)】|$)/),
+    strategy: grab(/【輔導策略】\s*([\s\S]*?)(?=\s*(?:---\s*)?【建議補充資訊】|$)/),
+    additionalInfo: grab(/【建議補充資訊】\s*([\s\S]*?)$/)
+  };
+}
+
+/* 組裝各供應商 API 請求；settings = {apiKey, model} */
+function buildApiRequest(provider, settings, system, user, maxTokens){
+  var model = String(settings.model || "").trim();
+  var key = String(settings.apiKey || "").trim();
+  if(provider === "gemini"){
+    return {
+      url:"https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(model) + ":generateContent",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+      body:{
+        systemInstruction:{ parts:[{ text:system }] },
+        contents:[{ role:"user", parts:[{ text:user }] }],
+        generationConfig:{ maxOutputTokens:maxTokens }
+      }
+    };
+  }
+  if(provider === "claude"){
+    return {
+      url:"https://api.anthropic.com/v1/messages",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key":key,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:{
+        model:model,
+        max_tokens:maxTokens,
+        // 沿用模型預設取樣設定，避免不支援自訂取樣參數的模型拒絕請求。
+        system:system,
+        messages:[{ role:"user", content:user }]
+      }
+    };
+  }
+  var messages = [
+    { role:"system", content:system },
+    { role:"user", content:user }
+  ];
+  /* openai */
+  return {
+    url:"https://api.openai.com/v1/chat/completions",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
+    body:{ model:model, messages:messages, max_completion_tokens:maxTokens }
+  };
+}
+
+function extractApiText(provider, json){
+  var text = "";
+  if(provider === "gemini"){
+    var cand = json && json.candidates && json.candidates[0];
+    if(cand && /MAX_TOKENS|RECITATION|SAFETY/.test(cand.finishReason || "")){
+      throw new Error("AI 回應中斷或未完成，原始輸入已保留，請重新整理或更換模型");
+    }
+    var parts = cand && cand.content && cand.content.parts;
+    if(parts) text = parts.map(function(p){ return p.text || ""; }).join("");
+    if(!text && json && json.promptFeedback && json.promptFeedback.blockReason){
+      throw new Error("Gemini 拒絕處理這段內容（" + json.promptFeedback.blockReason + "）");
+    }
+  }else if(provider === "claude"){
+    if(json && json.stop_reason === "max_tokens"){
+      throw new Error("AI 回應達到長度上限，原始輸入已保留，請重新整理或更換模型");
+    }
+    var blocks = (json && json.content) || [];
+    text = blocks.filter(function(b){ return b.type === "text"; })
+                 .map(function(b){ return b.text || ""; }).join("");
+  }else{
+    var choice = json && json.choices && json.choices[0];
+    if(choice && choice.finish_reason === "length"){
+      throw new Error("AI 回應達到長度上限，原始輸入已保留，請重新整理或更換模型");
+    }
+    var content = choice && choice.message && choice.message.content;
+    if(typeof content === "string") text = content;
+    else if(Array.isArray(content)){
+      text = content.map(function(p){ return p.text || ""; }).join("");
+    }
+  }
+  text = String(text || "").trim();
+  if(!text) throw new Error("模型沒有回傳文字，請再試一次或換模型");
+  return text;
+}
+
+function extractApiError(json, status){
+  var msg = "";
+  if(json && json.error){
+    msg = json.error.message || json.error.status || json.error.code || "";
+    if(typeof msg !== "string") msg = JSON.stringify(msg);
+  }
+  if(!msg && json && json.message) msg = json.message;
+  if(status === 401 || status === 403) msg = "API Key 失效、不正確或沒有權限，請到設定重新輸入並測試連線" + (msg ? "（" + msg + "）" : "");
+  else if(status === 404) msg = "找不到這個模型或位址，請檢查模型名稱" + (msg ? "（" + msg + "）" : "");
+  else if(status === 429) msg = "請求太頻繁或額度不足，請稍後再試" + (msg ? "（" + msg + "）" : "");
+  if(!msg) msg = "HTTP " + status;
+  return msg;
+}
+
+/* CSV：UTF-8 BOM，Excel 直接開不亂碼；所有動態欄位均防護公式開頭。 */
+function recordsToCsv(records){
+  function cell(v){
+    var s = String(v == null ? "" : v);
+    if(/^[\s\uFEFF]*[=+@\-\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  var lines = [["日期","座號","姓名","紀錄標題","原始輸入","輔導紀錄","輔導策略","建議補充資訊","校務系統登錄狀態","登錄確認時間"].map(cell).join(",")];
+  (records || []).forEach(function(r){
+    var sections = (r.record != null || r.strategy != null || r.additionalInfo != null)
+      ? { record:r.record || "", strategy:r.strategy || "", additionalInfo:r.additionalInfo || "" }
+      : parseRecordSections(r.result || "");
+    lines.push([
+      todayStr(new Date(r.ts)).replace(/-/g, "/"), r.seat, r.name || "",
+      r.title || "未設定標題", r.original || "", sections.record, sections.strategy, sections.additionalInfo,
+      r.registered === true ? "已登錄" : "尚未標記",
+      r.registered === true && r.registeredAt ? formatDateTime(r.registeredAt) : ""
+    ].map(cell).join(","));
+  });
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
+}
+/* 模型清單請求：測試連線時向供應商抓可用模型 */
+function buildModelsRequest(provider, apiKey){
+  var key = String(apiKey || "").trim();
+  if(provider === "gemini"){
+    return {
+      url:"https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",
+      headers:{ "x-goog-api-key":key }
+    };
+  }
+  if(provider === "claude"){
+    return {
+      url:"https://api.anthropic.com/v1/models?limit=100",
+      headers:{
+        "x-api-key":key,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      }
+    };
+  }
+  return {
+    url:"https://api.openai.com/v1/models",
+    headers:{ "Authorization":"Bearer " + key }
+  };
+}
+
+/* 解析模型清單，只留能做文字整理的模型；preferred 排前面，其餘照字母排 */
+function parseModelsList(provider, json, preferred){
+  var ids = [];
+  if(provider === "gemini"){
+    ((json && json.models) || []).forEach(function(m){
+      var methods = m.supportedGenerationMethods;
+      if(methods && methods.indexOf("generateContent") === -1) return;
+      var id = String(m.name || "").replace(/^models\//, "") || m.baseModelId || "";
+      if(!/^gemini-/.test(id)) return;
+      if(/(embedding|image|tts|audio|live|aqa)/.test(id)) return;
+      ids.push(id);
+    });
+  }else if(provider === "claude"){
+    ((json && json.data) || []).forEach(function(m){
+      if(m && /^claude-/.test(m.id || "")) ids.push(m.id);
+    });
+  }else{
+    ((json && json.data) || []).forEach(function(m){
+      var id = (m && m.id) || "";
+      if(!/^(gpt-|o[134](-|$)|chatgpt-)/.test(id)) return;
+      if(/(embedding|whisper|tts|audio|realtime|image|dall-e|moderation|transcribe|codex|search|instruct)/.test(id)) return;
+      ids.push(id);
+    });
+  }
+  var seen = {}, uniq = [];
+  ids.forEach(function(id){ if(!seen[id]){ seen[id] = true; uniq.push(id); } });
+  var pref = preferred || [];
+  uniq.sort(function(a, b){
+    var ia = pref.indexOf(a), ib = pref.indexOf(b);
+    if(ia !== -1 || ib !== -1){
+      if(ia === -1) return 1;
+      if(ib === -1) return -1;
+      return ia - ib;
+    }
+    return a < b ? -1 : (a > b ? 1 : 0);
+  });
+  return uniq;
+}
+
+/* 抓到清單後決定選哪個：目前選的還在就保留，否則用偏好順序，再否則第一個 */
+function chooseModel(list, current, preferred){
+  if(!list || !list.length) return current || "";
+  if(current && list.indexOf(current) !== -1) return current;
+  var pref = preferred || [];
+  for(var i=0;i<pref.length;i++){
+    if(list.indexOf(pref[i]) !== -1) return pref[i];
+  }
+  return list[0];
+}
+function normalizedRecordText(value){
+  return String(value == null ? "" : value).replace(/\r\n?/g,"\n").trim();
+}
+function eventDateTokens(value){
+  var found = String(value || "").match(/(?:\d{4}年)?\d{1,2}月\d{1,2}[日號]?|\d{1,4}\/\d{1,2}(?:\/\d{1,2})?/g);
+  return found ? found.join("|") : "";
+}
+function sameRecordContent(a,b){
+  return Number(a.seat)===Number(b.seat) &&
+    normalizedRecordText(a.title || "")===normalizedRecordText(b.title || "") &&
+    normalizedRecordText(a.original)===normalizedRecordText(b.original) &&
+    normalizedRecordText(a.result)===normalizedRecordText(b.result) &&
+    eventDateTokens(a.original)===eventDateTokens(b.original);
+}
+/* CORE-END */
+
+/* ===== 畫面與互動 ===== */
+var PROVIDERS = {
+  openai:{ label:"OpenAI", defaultModel:"gpt-4o-mini",
+    models:["gpt-4o-mini","gpt-4o","gpt-4.1-mini","gpt-4.1"],
+    keyHint:"Key 只存在這支手機，請求直接送到 OpenAI。" },
+  gemini:{ label:"Google Gemini", defaultModel:"gemini-2.5-flash",
+    models:["gemini-2.5-flash","gemini-2.5-pro","gemini-2.0-flash"],
+    keyHint:"Key 只存在這支手機，請求直接送到 Google。" },
+  claude:{ label:"Anthropic Claude", defaultModel:"claude-sonnet-4-5",
+    models:["claude-sonnet-4-5","claude-haiku-4-5"],
+    keyHint:"Key 只存在這支手機，請求直接送到 Anthropic。" }
+};
+var LS_SETTINGS = "counsel-settings-v1";
+var LS_ROSTER = "counsel-roster-v1";
+var LS_RECORDS = "counsel-records-v1";
+var LS_VAULT = "counsel-vault-v1";
+var vaultExists = false;
+try{vaultExists=!!localStorage.getItem(LS_VAULT);}catch(e){}
+var EXAMPLE = "5號，今天午休找他聊，最近兩次數學小考都不及格，他說作業常常寫到半夜，早上爬不起來，上課會打瞌睡。他擔心被爸媽罵，不太敢讓他們知道成績。我跟他約好先從每天固定寫三十分鐘開始，寫不完的隔天來問我，也提醒他盡量十一點前睡。下週三午休再找他確認狀況，必要時再跟導師和家長聯繫。";
+
+var $ = function(id){ return document.getElementById(id); };
+var storageOk = true;
+function loadJson(key, fallback){
+  if(vaultExists && (key===LS_SETTINGS || key===LS_ROSTER || key===LS_RECORDS)) return fallback;
+  try{
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ storageOk = false; return fallback; }
+}
+function saveJson(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){
+    storageOk = false;
+    showStorageAlert();
+    return false;
+  }
+}
+function showStorageAlert(){
+  var el = $("storageAlert");
+  el.className = "alert bad";
+  el.textContent = "瀏覽器無法保存加密資料；本次變更可能未寫入。請檢查儲存空間並備份現有資料。";
+}
+
+var settings = loadJson(LS_SETTINGS, { provider:"openai", keys:{}, models:{}, modelLists:{} });
+if(!PROVIDERS[settings.provider]) settings.provider = "openai";
+settings.keys = settings.keys || {};
+settings.models = settings.models || {};
+settings.modelLists = settings.modelLists || {};
+settings.rememberKey = settings.rememberKey === true;
+if(!settings.rememberKey && Object.keys(settings.keys).length){
+  settings.keys = {};
+}
+async function saveSettings(){
+  try{await persistVault({settings:settings});return true;}
+  catch(e){showStorageAlert();return false;}
+}
+delete settings.baseUrl; /* 舊版自訂 API 位址已移除 */
+/* 學生名單：一張座號↔姓名對照表（一個老師一個班級，不分班）。
+   舊版多班級資料遷移：取當時選取的班級；若該班無學生或找不到，
+   取第一個有學生的班級，避免已輸入的名單消失。 */
+function sanitizeStudents(list){
+  var bySeat = {};
+  (Array.isArray(list) ? list : []).forEach(function(st){
+    if(!st) return;
+    var seat = parseInt(st.seat, 10);
+    var name = String(st.name == null ? "" : st.name).trim();
+    if(seat >= 1 && seat <= 999 && name) bySeat[seat] = { seat:seat, name:name };
+  });
+  return Object.keys(bySeat).map(function(k){ return bySeat[k]; })
+    .sort(function(a,b){ return a.seat - b.seat; });
+}
+function migrateRoster(raw){
+  if(raw && Array.isArray(raw.students)){
+    return { students:sanitizeStudents(raw.students) };
+  }
+  var classes = (raw && Array.isArray(raw.classes)) ? raw.classes : [];
+  var picked = null;
+  classes.forEach(function(c){
+    if(!picked && c && c.id === (raw && raw.activeId) &&
+       sanitizeStudents(c.students).length) picked = c;
+  });
+  if(!picked){
+    classes.forEach(function(c){
+      if(!picked && c && sanitizeStudents(c.students).length) picked = c;
+    });
+  }
+  if(!picked) picked = classes[0] || null;
+  return { students:sanitizeStudents(picked ? picked.students : []) };
+}
+var rosterRaw = loadJson(LS_ROSTER, { students:[] });
+var roster = migrateRoster(rosterRaw);
+rosterRaw=null;
+var records = loadJson(LS_RECORDS, []);
+if(!Array.isArray(records)) records = [];
+var vaultKey = null, vaultSalt = null, vaultQueue = Promise.resolve();
+function vaultState(overrides){
+  var next=overrides||{};
+  var s=JSON.parse(JSON.stringify(next.settings||settings));
+  if(!s.rememberKey)s.keys={};
+  return {
+    settings:s,
+    roster:JSON.parse(JSON.stringify(next.roster||roster)),
+    records:JSON.parse(JSON.stringify(next.records||records))
+  };
+}
+function assertVaultState(data){
+  if(!data||typeof data!=="object"||!data.settings||!data.roster||
+     !Array.isArray(data.roster.students)||!Array.isArray(data.records))
+    throw new Error("加密資料格式不完整，未變更現有資料");
+  return data;
+}
+function persistVault(overrides){
+  if(!vaultKey||!vaultSalt)return Promise.reject(new Error("資料尚未解鎖"));
+  var changes=JSON.parse(JSON.stringify(overrides||{}));
+  var key=vaultKey,salt=vaultSalt;
+  var task=vaultQueue.catch(function(){}).then(async function(){
+    var state=vaultState(changes);
+    var envelope=await CounselVault.seal(state,key,salt);
+    var serialized=JSON.stringify(envelope);
+    localStorage.setItem(LS_VAULT,serialized);
+    if(localStorage.getItem(LS_VAULT)!==serialized)throw new Error("加密資料寫入驗證失敗");
+    return true;
+  });
+  vaultQueue=task;
+  return task;
+}
+async function persistRecords(next){
+  try{await persistVault({records:next});return true;}
+  catch(e){setAlert($("recordsAlert"),"bad","加密紀錄儲存失敗："+e.message);return false;}
+}
+async function persistRoster(next){
+  try{await persistVault({roster:{students:next}});return true;}
+  catch(e){setAlert($("rosterAlert"),"bad","加密名單儲存失敗："+e.message);return false;}
+}
+
+var busy = false;
+var currentResult = null;   /* {seat,name,content} */
+var savedSnapshot = null;
+var reviewData = null;
+var runCounter = 0;
+
+function setAlert(el, kind, msg){
+  el.className = "alert" + (kind ? " " + kind : "");
+  el.textContent = msg || "";
+}
+function currentSettings(){
+  var p = settings.provider;
+  return {
+    apiKey: settings.keys[p] || "",
+    model: settings.models[p] != null ? settings.models[p] : PROVIDERS[p].defaultModel
+  };
+}
+function settingsProblem(){
+  var s = currentSettings();
+  if(!s.apiKey.trim()) return "請先填 API Key";
+  if(!s.model.trim()) return "請先選擇模型";
+  return "";
+}
+
+/* ---- 分頁切換 ---- */
+var PAGES = { main:"page-main", roster:"page-roster", records:"page-records", settings:"page-settings" };
+function showTab(name){
+  Object.keys(PAGES).forEach(function(k){
+    $(PAGES[k]).hidden = k !== name;
+  });
+  document.querySelectorAll(".tab").forEach(function(btn){
+    var active = btn.getAttribute("data-tab") === name;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tab").forEach(function(btn){
+  btn.addEventListener("click", function(){ showTab(btn.getAttribute("data-tab")); });
+});
+$("rosterChip").addEventListener("click", function(){ showTab("roster"); });
+$("modelChip").addEventListener("click", function(){ showTab("settings"); });
+
+/* 主畫面小標籤：不用打開分頁就知道名單人數與模型 */
+function renderStatusChips(){
+  var rosterChip = $("rosterChip");
+  if(roster.students.length){
+    rosterChip.textContent = "學生名單 · " + roster.students.length + " 人";
+    rosterChip.classList.remove("warn");
+  }else{
+    rosterChip.textContent = "尚未建學生名單 ›";
+    rosterChip.classList.add("warn");
+  }
+  var modelChip = $("modelChip");
+  if(settingsProblem()){
+    modelChip.textContent = "尚未設定 API ›";
+    modelChip.classList.add("warn");
+  }else{
+    modelChip.textContent = PROVIDERS[settings.provider].label + " · " + currentSettings().model;
+    modelChip.classList.remove("warn");
+  }
+}
+
+/* ---- 模型設定 ---- */
+var modelManual = false;
+function renderSettings(){
+  var p = settings.provider, meta = PROVIDERS[p], s = currentSettings();
+  $("providerSelect").value = p;
+  $("apiKeyInput").value = s.apiKey;
+  $("rememberKey").checked = settings.rememberKey;
+  $("keyHint").textContent = meta.keyHint;
+  var list = (settings.modelLists[p] || []).slice();
+  if(s.model && list.indexOf(s.model) === -1) list.unshift(s.model);
+  var select = $("modelSelect");
+  select.textContent = "";
+  list.forEach(function(m){
+    var opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m;
+    select.appendChild(opt);
+  });
+  if(s.model) select.value = s.model;
+  $("modelInput").value = s.model;
+  select.hidden = modelManual;
+  $("modelInput").hidden = !modelManual;
+  $("manualModelBtn").textContent = modelManual ? "改用下拉選單" : "手動輸入模型名稱";
+  $("modelHint").textContent = (settings.modelLists[p] || []).length
+    ? "已抓到 " + settings.modelLists[p].length + " 個模型，用下拉選單選；換 Key 後請再按一次測試連線。"
+    : "填好 Key 按「測試連線」，成功後自動抓模型清單，用下拉選單選。";
+  renderStatusChips();
+}
+$("providerSelect").addEventListener("change", function(){
+  settings.provider = this.value;
+  modelManual = false;
+  saveSettings();
+  setAlert($("testAlert"), "", "");
+  renderSettings();
+});
+$("apiKeyInput").addEventListener("input", function(){
+  settings.keys[settings.provider] = this.value;
+  saveSettings();
+  renderStatusChips();
+});
+$("modelSelect").addEventListener("change", function(){
+  settings.models[settings.provider] = this.value;
+  saveSettings();
+  $("modelInput").value = this.value;
+  renderStatusChips();
+});
+$("modelInput").addEventListener("input", function(){
+  settings.models[settings.provider] = this.value;
+  saveSettings();
+  renderStatusChips();
+});
+$("manualModelBtn").addEventListener("click", function(){
+  modelManual = !modelManual;
+  renderSettings();
+  if(modelManual) $("modelInput").focus();
+});
+$("toggleKeyBtn").addEventListener("click", function(){
+  var input = $("apiKeyInput");
+  var show = input.type === "password";
+  input.type = show ? "text" : "password";
+  this.textContent = show ? "隱藏" : "顯示";
+});
+$("rememberKey").addEventListener("change",function(){
+  settings.rememberKey = this.checked;
+  saveSettings();
+});
+$("clearKeyBtn").addEventListener("click",function(){
+  settings.keys[settings.provider] = "";
+  $("apiKeyInput").value = "";
+  saveSettings(); renderStatusChips();
+  setAlert($("settingsAlert"),"ok","已清除目前服務商的 API Key。");
+});
+
+/* ---- API 呼叫 ---- */
+async function callApi(system, user, maxTokens, timeoutMs, requestConfig){
+  var provider = requestConfig.provider;
+  var req = buildApiRequest(provider, requestConfig, system, user, maxTokens);
+  var controller = ("AbortController" in window) ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, timeoutMs) : null;
+  var resp;
+  try{
+    resp = await fetch(req.url, {
+      method:"POST",
+      headers:req.headers,
+      body:JSON.stringify(req.body),
+      signal: controller ? controller.signal : undefined
+    });
+  }catch(e){
+    if(e && e.name === "AbortError") throw new Error("等太久沒有回應，請檢查網路後再試");
+    throw new Error("連不上 API，請檢查網路後再試");
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+  var json = null;
+  try{ json = await resp.json(); }catch(e){}
+  if(!resp.ok) throw new Error(extractApiError(json, resp.status));
+  return extractApiText(provider, json);
+}
+function lockRequestSettings(locked){
+  ["providerSelect","apiKeyInput","rememberKey","clearKeyBtn","modelSelect","modelInput",
+   "manualModelBtn","toggleKeyBtn","testBtn"].forEach(function(id){$(id).disabled=locked;});
+}
+async function fetchModels(config){
+  var req = buildModelsRequest(config.provider, config.apiKey);
+  var controller = ("AbortController" in window) ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 30000) : null;
+  var resp;
+  try{
+    resp = await fetch(req.url, {
+      method:"GET",
+      headers:req.headers,
+      signal: controller ? controller.signal : undefined
+    });
+  }catch(e){
+    if(e && e.name === "AbortError") throw new Error("等太久沒有回應，請檢查網路後再試");
+    throw new Error("連不上 API，請檢查網路後再試");
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+  var json = null;
+  try{ json = await resp.json(); }catch(e){}
+  if(!resp.ok) throw new Error(extractApiError(json, resp.status));
+  return parseModelsList(config.provider, json, PROVIDERS[config.provider].models);
+}
+$("testBtn").addEventListener("click", async function(){
+  if(busy) return;
+  var config = {provider:settings.provider,apiKey:currentSettings().apiKey,model:currentSettings().model};
+  if(!config.apiKey.trim()){
+    setAlert($("testAlert"), "warn", "請先填 API Key，再按測試連線。");
+    $("apiKeyInput").focus();
+    return;
+  }
+  busy = true;
+  lockRequestSettings(true);
+  this.disabled = true;
+  this.textContent = "連線中，抓模型清單…";
+  setAlert($("testAlert"), "", "");
+  try{
+    var list = await fetchModels(config);
+    if(!list.length){
+      modelManual = true;
+      renderSettings();
+      setAlert($("testAlert"), "warn",
+        "連線成功，但沒抓到可用的模型清單。已開啟手動輸入，請填模型名稱。");
+      return;
+    }
+    settings.modelLists[config.provider] = list;
+    settings.models[config.provider] = chooseModel(
+      list, config.model, PROVIDERS[config.provider].models);
+    modelManual = false;
+    saveSettings();
+    renderSettings();
+    setAlert($("testAlert"), "ok",
+      "連線成功，抓到 " + list.length + " 個模型，目前選「" +
+      settings.models[config.provider] + "」，可用下方下拉選單更換。");
+  }catch(e){
+    modelManual = true;
+    renderSettings();
+    setAlert($("testAlert"), "bad",
+      "連線失敗：" + e.message + "。已開啟手動輸入，可先填模型名稱；Key 不正確時整理也會失敗。");
+  }finally{
+    busy = false;
+    lockRequestSettings(false);
+    this.disabled = false;
+    this.textContent = "測試連線（抓模型清單）";
+  }
+});
+
+/* ---- 學生名單（座號↔姓名對照表） ---- */
+var rosterMutationBusy=false;
+function renderRoster(){
+  var students = roster.students.slice().sort(function(a,b){ return a.seat - b.seat; });
+  $("rosterEmpty").style.display = students.length ? "none" : "";
+  renderStatusChips();
+  var list = $("rosterList");
+  list.textContent = "";
+  students.forEach(function(st){
+    var li = document.createElement("li");
+    var badge = document.createElement("span");
+    badge.className = "seat-badge";
+    badge.textContent = st.seat + " 號";
+    var name = document.createElement("span");
+    name.className = "li-main";
+    name.textContent = st.name;
+    var editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "small";
+    editBtn.textContent = "編輯";
+    editBtn.addEventListener("click", function(){
+      $("seatInput").value = st.seat;
+      $("studentNameInput").value = st.name;
+      $("studentNameInput").focus();
+      setAlert($("rosterAlert"), "ok", "正在編輯 " + st.seat + " 號，改好姓名後按「加入」更新。");
+    });
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "small danger";
+    delBtn.textContent = "刪除";
+    delBtn.addEventListener("click", async function(){
+      if(rosterMutationBusy)return;
+      rosterMutationBusy=true;
+      var next=roster.students.filter(function(x){ return x.seat !== st.seat; });
+      var stored=await persistRoster(next);
+      rosterMutationBusy=false;
+      if(!stored)return;
+      roster.students=next;
+      renderRoster();
+      updateParse();
+      setAlert($("rosterAlert"), "ok", "已刪除 " + st.seat + " 號 " + st.name + "。");
+    });
+    li.appendChild(badge);
+    li.appendChild(name);
+    li.appendChild(editBtn);
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+function upsertStudent(seat, name){
+  for(var i=0;i<roster.students.length;i++){
+    if(roster.students[i].seat === seat){ roster.students[i].name = name; return "updated"; }
+  }
+  roster.students.push({ seat:seat, name:name });
+  return "added";
+}
+$("addStudentBtn").addEventListener("click", async function(){
+  if(rosterMutationBusy)return;
+  var seat = parseInt($("seatInput").value, 10);
+  var name = $("studentNameInput").value.trim();
+  if(!seat || seat < 1 || seat > 999){
+    setAlert($("rosterAlert"), "warn", "請輸入正確座號（1–999）。");
+    $("seatInput").focus();
+    return;
+  }
+  if(!name){
+    setAlert($("rosterAlert"), "warn", "請輸入學生姓名。");
+    $("studentNameInput").focus();
+    return;
+  }
+  rosterMutationBusy=true;
+  var previous=roster.students;
+  roster.students=previous.map(function(x){return {seat:x.seat,name:x.name};});
+  var how=upsertStudent(seat,name);
+  var stored=await persistRoster(roster.students);
+  rosterMutationBusy=false;
+  if(!stored){roster.students=previous;return;}
+  renderRoster();
+  updateParse();
+  $("seatInput").value = "";
+  $("studentNameInput").value = "";
+  $("seatInput").focus();
+  setAlert($("rosterAlert"), "ok",
+    (how === "added" ? "已加入 " : "已更新 ") + seat + " 號 " + name + "。");
+});
+$("importBtn").addEventListener("click", async function(){
+  if(rosterMutationBusy)return;
+  var result = parseRosterImport($("importText").value);
+  if(!result.entries.length){
+    setAlert($("rosterAlert"), "warn",
+      "沒有讀到可匯入的名單。每行格式：座號 空格 姓名，例「1 王小明」或「2,陳小華」。");
+    return;
+  }
+  rosterMutationBusy=true;
+  var previous=roster.students;
+  roster.students=previous.map(function(x){return {seat:x.seat,name:x.name};});
+  result.entries.forEach(function(e){upsertStudent(e.seat,e.name);});
+  var stored=await persistRoster(roster.students);
+  rosterMutationBusy=false;
+  if(!stored){roster.students=previous;return;}
+  renderRoster();
+  updateParse();
+  $("importText").value = "";
+  var msg = "已匯入 " + result.entries.length + " 位學生。";
+  if(result.skipped.length){
+    msg += "有 " + result.skipped.length + " 行看不懂已跳過：" +
+      result.skipped.slice(0, 3).join("；") + (result.skipped.length > 3 ? "…" : "");
+  }
+  setAlert($("rosterAlert"), result.skipped.length ? "warn" : "ok", msg);
+});
+
+/* ---- 輸入與座號解析 ---- */
+function updateParse(){
+  var raw = $("inputText").value;
+  $("charCount").textContent = raw.length + " 字";
+  var box = $("parseBox");
+  var v = validateInput(raw, roster.students);
+  box.hidden = !raw.trim();
+  box.className = "parse-box";
+  box.textContent = "";
+  function addText(t){ box.appendChild(document.createTextNode(t)); }
+  if(v.error === "empty"){
+    addText("開頭先說座號，例「5號，今天午休……」系統會先確認是誰，再送 AI。");
+  }else if(v.error === "no-seat" || v.error === "bad-seat"){
+    box.className = "parse-box bad";
+    addText("還沒偵測到座號：開頭請先說「5號」或「座號5」，再說內容。沒有座號不會送出。");
+  }else if(v.error === "no-content"){
+    box.className = "parse-box warn";
+    addText("已偵測到座號 " + v.seat + "，請在後面加上內容。");
+  }else if(v.error === "not-found"){
+    box.className = "parse-box bad";
+    addText("座號 " + v.seat + " 不在學生名單裡。請檢查座號，或先到「名單」分頁加入。名單查不到不會送出。");
+  }else{
+    addText("座號 " + v.seat + "（");
+    var who = document.createElement("span");
+    who.className = "who";
+    who.textContent = v.name;
+    box.appendChild(who);
+    addText("）· 內容 " + v.content.length + " 字；傳送前會比對名單並將可辨識姓名及座號改為代稱。");
+  }
+  updatePrivacyPreview(v);
+  return v;
+}
+function updatePrivacyPreview(v, studentsSnapshot, preparedSnapshot){
+  var body = $("privacyBody");
+  body.textContent = "";
+  if(v.error){ body.textContent = "輸入有效座號與內容後，可在此查看待傳送文字。"; return; }
+  try{
+    var p = preparedSnapshot || preparePrivacy(v.content,studentsSnapshot || roster.students);
+    var primaryToken = "STUDENT_" + String(v.seat).padStart(3,"0");
+    var labels = [{name:v.name,token:primaryToken}].concat(p.matches.filter(function(x){return x.token!==primaryToken;}))
+      .map(function(x){return x.name+" → "+x.token;}).join("；");
+    body.textContent = "本次代稱對照：" + labels + "\n待傳送的教師內容：" +
+      buildPrompt(v.seat,p.text,taipeiTodayCn()).user +
+      "\n另會傳送系統書寫規則，不傳送完整名單。姓名及座號替換不等於完全匿名；其他資訊仍可能識別個人。";
+  }catch(e){ body.textContent = "姓名檢核失敗：" + e.message + "。傳送將被阻擋。"; }
+}
+function renderReview(data){
+  $("strategyBody").textContent = data.strategies.length ? data.strategies.join("\n") : "原始紀錄中尚未提供明確輔導策略。";
+  $("missingBody").textContent = data.missing_information.length ? data.missing_information.join("\n") : "暫無建議補充資訊。";
+  var body = $("reviewBody");
+  body.textContent = "";
+  var items = currentResult ? currentResult.localItems.slice() : [];
+  data.review_items.forEach(function(x){
+    var key = x.original_text.trim();
+    var found = items.find(function(y){return y.original_text.trim()===key;});
+    if(found){
+      found.source = "本機初步檢核、AI 語意檢核";
+      found.category = x.category;
+      found.explanation = x.explanation;
+      found.suggestion = x.suggestion;
+    }else items.push(Object.assign({source:"AI 語意檢核"},x));
+  });
+  if(!items.length){ body.textContent = "未發現明顯需要留意的描述。"; return; }
+  var ul = document.createElement("ul");
+  items.forEach(function(x){
+    var li = document.createElement("li");
+    li.textContent = "【"+x.source+"】"+x.original_text+"｜"+x.category+"\n"+x.explanation+"\n建議："+x.suggestion;
+    ul.appendChild(li);
+  });
+  body.appendChild(ul);
+}
+function resetSecondary(){
+  ["privacyDetails","strategyDetails","reviewDetails","missingDetails"].forEach(function(id){$(id).open=false;});
+}
+function invalidateResult(message,clearText){
+  currentResult = null; reviewData = null; savedSnapshot = null;
+  if(clearText){$("outputText").value = "";$("titleInput").value = "";}
+  $("resultMeta").textContent = "";
+  ["strategyBody","reviewBody","missingBody"].forEach(function(id){$(id).textContent="";});
+  updateOutputButtons();
+  if(message) setAlert($("runAlert"),"warn",message);
+}
+$("inputText").addEventListener("input", function(){
+  if(currentResult && this.value!==currentResult.inputRaw){
+    invalidateResult("輸入內容已變更，前次整理結果已失效；請重新整理。",false);
+  }
+  updateParse();
+});
+$("clearInputBtn").addEventListener("click", function(){
+  if(currentResult && savedSnapshot!==outputSnapshot() &&
+     !window.confirm("目前結果尚未儲存或有未儲存的修改，確定清除輸入與結果？")) return;
+  $("inputText").value = "";
+  invalidateResult("",true);
+  updateParse();
+  setAlert($("runAlert"), "", "");
+  $("inputText").focus();
+});
+
+/* ---- 口說輸入（Web Speech API） ---- */
+var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+var recognition = null, wantListening = false, voiceBase = "", voiceFinal = "";
+var voicePending = false, resolveVoice = null;
+var voiceRestartTimer = null, voiceEpoch = 0;
+var voicePreparing = false;
+var LS_VOICE_CONSENT = "counsel-voice-external-v1";
+async function localSpeechStatus(){
+  if(!SpeechRec || typeof SpeechRec.available!=="function") return "unsupported";
+  try{
+    return await SpeechRec.available({langs:["zh-TW"],quality:"dictation",processLocally:true});
+  }catch(e){return "unsupported";}
+}
+$("installLocalSpeechBtn").addEventListener("click",async function(){
+  this.disabled=true;
+  try{
+    if(!SpeechRec || typeof SpeechRec.install!=="function"){
+      $("localSpeechStatus").textContent="此瀏覽器未提供本機語音套件安裝功能。";
+      return;
+    }
+    var installed = await SpeechRec.install({langs:["zh-TW"],quality:"dictation",processLocally:true});
+    var status = await localSpeechStatus();
+    $("localSpeechStatus").textContent = installed && status==="available" ?
+      "此瀏覽器回報繁中本機聽寫可用；實際品質仍須於裝置上測試。" :
+      "繁中本機語音套件尚未就緒，請使用文字輸入或依提示選擇外部語音服務。";
+  }catch(e){
+    $("localSpeechStatus").textContent="無法安裝本機語音套件："+e.message;
+  }finally{this.disabled=false;}
+});
+function setVoiceUI(listening){
+  var btn = $("voiceBtn");
+  btn.classList.toggle("listening", listening);
+  btn.textContent = "";
+  if(listening){
+    var dot = document.createElement("span");
+    dot.className = "rec-dot";
+    btn.appendChild(dot);
+    var t = document.createElement("span");
+    t.textContent = "聆聽中…說完點按停止";
+    btn.appendChild(t);
+  }else{
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>';
+    var t2 = document.createElement("span");
+    t2.textContent = "口說輸入";
+    btn.appendChild(t2);
+  }
+}
+if(!SpeechRec){
+  $("voiceBtn").disabled = true;
+  $("voiceNote").hidden = false;
+  $("voiceNote").textContent = "此瀏覽器不支援口說按鈕。請點下方輸入框，用鍵盤上的麥克風口述，或直接打字。";
+}else{
+  $("voiceBtn").addEventListener("click", async function(){
+    if(wantListening){
+      wantListening = false;
+      if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
+      if(recognition) recognition.stop();
+      setVoiceUI(false);
+      return;
+    }
+    if(voicePending){
+      setAlert($("runAlert"),"warn","語音辨識仍在結束中，請稍後再試。");
+      return;
+    }
+    if(voicePreparing) return;
+    voicePreparing=true;
+    this.disabled=true;
+    var local = false;
+    try{
+      local = (await localSpeechStatus())==="available" && ("processLocally" in new SpeechRec());
+      if(!local && !loadJson(LS_VOICE_CONSENT,false)){
+        var consent = window.confirm("目前的語音辨識可能透過外部服務處理。若無法確認資料處理方式，建議使用文字輸入，並避免口述學生姓名或敏感資訊。是否仍要啟用？");
+        if(!consent) return;
+        if(!saveJson(LS_VOICE_CONSENT,true)) return;
+      }
+    }finally{
+      voicePreparing=false;
+      this.disabled=busy || !SpeechRec;
+    }
+    if(busy) return;
+    recognition = new SpeechRec();
+    if(local && "processLocally" in recognition) recognition.processLocally=true;
+    var epoch = ++voiceEpoch;
+    voicePending = true;
+    recognition.lang = "zh-TW";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    voiceBase = $("inputText").value.trim();
+    voiceFinal = "";
+    recognition.onresult = function(event){
+      if(epoch!==voiceEpoch) return;
+      var interim = "";
+      for(var i=event.resultIndex;i<event.results.length;i++){
+        var r = event.results[i];
+        if(r.isFinal) voiceFinal += r[0].transcript;
+        else interim += r[0].transcript;
+      }
+      var parts = [voiceBase, voiceFinal.trim(), interim.trim()].filter(Boolean);
+      $("inputText").value = parts.join(" ");
+      if(currentResult && $("inputText").value!==currentResult.inputRaw){
+        invalidateResult("輸入內容已變更，前次整理結果已失效；請重新整理。",false);
+      }
+      updateParse();
+    };
+    recognition.onerror = function(event){
+      if(epoch!==voiceEpoch) return;
+      if(event.error === "not-allowed" || event.error === "service-not-allowed"){
+        wantListening = false;
+        setVoiceUI(false);
+        setAlert($("runAlert"), "bad",
+          "麥克風權限未開啟，無法口說。請允許麥克風權限，或點輸入框用鍵盤上的麥克風口述。");
+      }else if(event.error === "network"){
+        wantListening = false;
+        setVoiceUI(false);
+        setAlert($("runAlert"), "bad", "語音辨識服務連線失敗，請改用鍵盤口述或打字。");
+      }
+      /* no-speech / aborted 不打擾，onend 會處理 */
+    };
+    recognition.onend = function(){
+      if(epoch!==voiceEpoch) return;
+      if(wantListening && !busy){
+        /* iOS 常在停頓後自動結束；使用者沒按停止就續聽 */
+        voiceRestartTimer = setTimeout(function(){
+          voiceRestartTimer = null;
+          if(!wantListening || busy || epoch!==voiceEpoch) return;
+          voiceBase = $("inputText").value.trim();
+          voiceFinal = "";
+          try{ recognition.start(); }
+          catch(e){ wantListening = false; voicePending=false; setVoiceUI(false); }
+        }, 300);
+      }else{
+        voicePending = false;
+        if(resolveVoice){ resolveVoice(); resolveVoice = null; }
+        setVoiceUI(false);
+      }
+    };
+    try{
+      recognition.start();
+      wantListening = true;
+      setVoiceUI(true);
+      setAlert($("runAlert"), "", "");
+    }catch(e){
+      voicePending = false;
+      setAlert($("runAlert"), "bad", "口說啟動失敗，請改用鍵盤口述或打字。");
+    }
+  });
+}
+
+/* ---- AI 整理 ---- */
+function setRunLock(locked){
+  busy = locked;
+  $("generateBtn").disabled = locked;
+  $("generateBtn").textContent = locked ? "AI 整理中…" : "AI 整理成輔導紀錄";
+  $("inputText").disabled = locked;
+  $("clearInputBtn").disabled = locked;
+  $("voiceBtn").disabled = locked || !SpeechRec;
+  lockRequestSettings(locked);
+}
+async function finishVoiceBeforeRun(){
+  if(voicePreparing) throw new Error("語音服務設定尚未完成，請稍後再整理");
+  if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
+  if(wantListening){
+    wantListening = false;
+    if(recognition) recognition.stop();
+    setVoiceUI(false);
+  }
+  if(!voicePending) return;
+  var completed = await Promise.race([
+    new Promise(function(resolve){resolveVoice=function(){resolve(true);};}),
+    new Promise(function(resolve){setTimeout(function(){resolve(false);},5000);})
+  ]);
+  if(!completed){
+    resolveVoice = null;
+    throw new Error("語音辨識尚未完成，請稍後再整理");
+  }
+}
+$("generateBtn").addEventListener("click", async function(){
+  if(busy) return;
+  setRunLock(true);
+  invalidateResult("",true);
+  resetSecondary();
+  var runId = "run-"+Date.now()+"-"+(++runCounter);
+  var t0 = Date.now();
+  try{
+    await finishVoiceBeforeRun();
+    var inputRaw = $("inputText").value;
+    var rosterSnapshot = roster.students.map(function(st){return {seat:st.seat,name:st.name};});
+    var v = validateInput(inputRaw,rosterSnapshot);
+    updateParse();
+    if(v.error){
+      var messages = {
+        "empty":"請先輸入內容及主要學生座號。",
+        "no-seat":"開頭沒有明確座號，請先寫「座號5」或「5號，」。",
+        "bad-seat":"主要學生座號不正確，請確認後再整理。",
+        "date-first":"開頭看起來是日期，請先寫主要學生座號，再描述日期。",
+        "no-content":"只有座號、沒有內容，請補上事件描述。",
+        "not-found":"主要學生座號不在名單裡，請先確認名單。"
+      };
+      throw new Error(messages[v.error] || "輸入格式不正確");
+    }
+    var config = {provider:settings.provider,apiKey:currentSettings().apiKey,model:currentSettings().model};
+    if(!config.apiKey.trim() || !config.model.trim()) throw new Error("請先在設定中填妥 API Key 與模型");
+    var prepared = preparePrivacy(v.content,rosterSnapshot);
+    var preliminary = localReview(v.content);
+    var mapping = prepared.matches.slice();
+    var primaryToken = "STUDENT_" + String(v.seat).padStart(3,"0");
+    if(!mapping.some(function(x){return x.token===primaryToken;})){
+      mapping.push({token:primaryToken,name:v.name,seat:v.seat});
+    }
+    var prompt = buildPrompt(v.seat,prepared.text,taipeiTodayCn());
+    if(mapping.some(function(x){return prompt.user.indexOf(x.name)!==-1 || prompt.system.indexOf(x.name)!==-1;})){
+      throw new Error("傳送內容仍含學生姓名，已停止傳送");
+    }
+    updatePrivacyPreview(v,rosterSnapshot,prepared);
+    setAlert($("runAlert"),"","");
+    var raw = await callApi(prompt.system,prompt.user,4096,90000,config);
+    var data = parseStructuredResult(raw);
+    data.title = restoreAliases(data.title,mapping);
+    data.record = restoreAliases(data.record,mapping);
+    data.strategies = data.strategies.map(function(x){return restoreAliases(x,mapping);});
+    data.missing_information = data.missing_information.map(function(x){return restoreAliases(x,mapping);});
+    data.review_items = data.review_items.map(function(x){
+      return {original_text:restoreAliases(x.original_text,mapping),
+        category:restoreAliases(x.category,mapping),
+        explanation:restoreAliases(x.explanation,mapping),
+        suggestion:restoreAliases(x.suggestion,mapping)};
+    });
+    $("outputText").value = data.record;
+    $("titleInput").value = data.title;
+    currentResult = {runId:runId,seat:v.seat,name:v.name,content:v.content,
+      inputRaw:inputRaw,localItems:preliminary,savedRecordId:null};
+    reviewData = data;
+    savedSnapshot = null;
+    renderReview(data);
+    $("resultMeta").textContent = "座號 "+v.seat+"（"+v.name+"）· "+
+      PROVIDERS[config.provider].label+" "+config.model+
+      " · "+((Date.now()-t0)/1000).toFixed(1)+" 秒";
+    updateOutputButtons();
+    $("outputText").scrollIntoView({behavior:"smooth",block:"center"});
+  }catch(e){
+    invalidateResult("",true);
+    setAlert($("runAlert"),"bad","整理失敗："+e.message+"。原始輸入已保留。");
+  }finally{
+    setRunLock(false);
+  }
+});
+function updateOutputButtons(){
+  var has = !!$("outputText").value.trim();
+  var titleHas = !!$("titleInput").value.trim();
+  $("outCount").textContent = has ? $("outputText").value.length + " 字" : "";
+  $("copyBtn").disabled = !has || !currentResult;
+  $("copyTitleBtn").disabled = !titleHas || !currentResult;
+  var saveBtn = $("saveRecordBtn");
+  if(!has || !titleHas || !currentResult){
+    saveBtn.disabled = true;
+    saveBtn.textContent = "存入本機紀錄";
+  }else if(savedSnapshot === outputSnapshot()){
+    saveBtn.disabled = true;
+    saveBtn.textContent = "已存入本機紀錄";
+  }else{
+    saveBtn.disabled = false;
+    saveBtn.textContent = "存入本機紀錄";
+  }
+}
+function outputSnapshot(){return JSON.stringify([$("titleInput").value.trim(),$("outputText").value.trim()]);}
+$("outputText").addEventListener("input", updateOutputButtons);
+$("titleInput").addEventListener("input", updateOutputButtons);
+
+/* ---- 複製 ---- */
+function copyText(text, btn, doneLabel){
+  var original = btn.getAttribute("data-label") || btn.textContent;
+  function done(){ btn.textContent = doneLabel; }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ if(document.execCommand("copy")) done(); else btn.textContent = "複製失敗，請手動選取"; }
+    catch(e){ btn.textContent = "請長按選取複製"; }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  }else fallback();
+  setTimeout(function(){ btn.textContent = original; updateOutputButtons(); }, 2000);
+}
+$("copyBtn").setAttribute("data-label", "複製結果");
+$("copyBtn").addEventListener("click", function(){
+  copyText($("outputText").value, this, "已複製");
+});
+$("copyTitleBtn").setAttribute("data-label","複製標題");
+$("copyTitleBtn").addEventListener("click",function(){copyText($("titleInput").value,this,"已複製");});
+
+/* ---- 本機紀錄 ---- */
+var recordMutationBusy=false;
+function localRecordId(){
+  if(crypto.randomUUID)return crypto.randomUUID();
+  return "r-"+Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map(function(byte){return byte.toString(16).padStart(2,"0");}).join("");
+}
+function ensureRecordIds(list){
+  var used=new Set(),changed=false;
+  list.forEach(function(r){
+    if(typeof r.id!=="string"||!r.id.trim()||used.has(r.id)){
+      r.id=localRecordId();changed=true;
+    }
+    used.add(r.id);
+  });
+  return changed;
+}
+function detachChangedResult(id){
+  if(currentResult&&currentResult.savedRecordId===id){
+    invalidateResult("這筆紀錄已有新版，請到已存紀錄查看。畫面上的舊稿已停止儲存。",false);
+  }
+}
+$("saveRecordBtn").addEventListener("click", async function(){
+  if(recordMutationBusy)return;
+  recordMutationBusy=true;
+  try{
+  if(!currentResult || !$("outputText").value.trim() || !$("titleInput").value.trim()) return;
+  if(savedSnapshot === outputSnapshot()){
+    setAlert($("runAlert"),"ok","相同紀錄已儲存。"); return;
+  }
+  var now = Date.now();
+  var entry = {
+    id:localRecordId(),
+    ts:now,
+    recordDate:todayStr(new Date(now)),
+    seat:currentResult.seat,
+    name:currentResult.name,
+    title:$("titleInput").value.trim(),
+    original:currentResult.content,
+    result:$("outputText").value.trim(),
+    record:$("outputText").value.trim(),
+    strategy:reviewData ? reviewData.strategies.join("\n") : "",
+    additionalInfo:reviewData ? reviewData.missing_information.join("\n") : "",
+    runId:currentResult.runId,
+    registered:false,
+    registeredAt:null
+  };
+  var existingIndex = currentResult.savedRecordId ?
+    records.findIndex(function(r){return r.id===currentResult.savedRecordId && Number(r.seat)===entry.seat;}) : -1;
+  var nextRecords, message;
+  if(existingIndex>=0){
+    var previous = records[existingIndex];
+    entry.id = previous.id;
+    entry.ts = previous.ts;
+    entry.recordDate = previous.recordDate || todayStr(new Date(previous.ts));
+    if(previous.originalInitial)entry.originalInitial=previous.originalInitial;
+    entry.updatedAt = now;
+    entry.registered = previous.registered === true;
+    entry.registeredAt = previous.registeredAt || null;
+    nextRecords = records.slice();
+    nextRecords[existingIndex] = entry;
+    message = "已更新原有紀錄。";
+  }else if(records.length && sameRecordContent(records[0],entry)){
+    savedSnapshot = outputSnapshot();
+    updateOutputButtons();
+    setAlert($("runAlert"),"ok","相同紀錄已儲存。");
+    return;
+  }else{
+    nextRecords = [entry].concat(records);
+    message = "已存入本機紀錄。";
+  }
+  var savingResult=currentResult,savingSnapshot=outputSnapshot();
+  if(!await persistRecords(nextRecords)){
+    setAlert($("runAlert"),"bad","紀錄儲存失敗，請檢查瀏覽器儲存空間。");
+    return;
+  }
+  records = nextRecords;
+  if(currentResult===savingResult){
+    currentResult.savedRecordId = entry.id;
+    savedSnapshot = savingSnapshot;
+  }
+  updateOutputButtons();
+  renderRecords();
+  if(existingIndex>=0 && entry.registered){
+    setAlert($("runAlert"),"warn","已更新原有紀錄；此筆已標記登錄，請確認校務系統是否也需要更新。");
+  }else{
+    setAlert($("runAlert"),"ok",message==="已存入本機紀錄。" ?
+      "已存入本機紀錄，請記得將輔導紀錄登錄至校務系統。" : message);
+  }
+  }finally{recordMutationBusy=false;}
+});
+var recordFilter = "all", allExpanded = false;
+document.querySelectorAll("[data-record-filter]").forEach(function(btn){
+  btn.addEventListener("click",function(){recordFilter=this.dataset.recordFilter;allExpanded=false;renderRecords();});
+});
+$("expandAllBtn").addEventListener("click",function(){allExpanded=true;renderRecords();});
+$("collapseAllBtn").addEventListener("click",function(){allExpanded=false;renderRecords();});
+function renderRecords(){
+  var count=records.length;
+  var registered=records.filter(function(r){return r.registered===true;}).length;
+  var pending=count-registered;
+  $("recordsBadge").hidden=!count;
+  $("recordsBadge").textContent=count;
+  $("recordsCount").textContent=count ? "共 "+count+" 筆（建立紀錄）；待登錄 "+pending+" 筆，已登錄 "+registered+" 筆。" : "";
+  document.querySelectorAll("[data-record-filter]").forEach(function(btn){
+    var kind=btn.dataset.recordFilter;
+    btn.textContent=(kind==="all"?"全部 ":kind==="pending"?"待登錄 ":"已登錄 ")+
+      (kind==="all"?count:kind==="pending"?pending:registered);
+    btn.setAttribute("aria-pressed",String(kind===recordFilter));
+  });
+  $("exportExcelBtn").disabled=!count;
+  $("exportEncryptedCsvBtn").disabled=!count;
+  $("clearRecordsBtn").disabled=!count;
+  var visible=records.filter(function(r){
+    return recordFilter==="all" || (recordFilter==="registered" ? r.registered===true : r.registered!==true);
+  }).slice().sort(function(a,b){return Number(b.ts||0)-Number(a.ts||0);});
+  $("recordsEmpty").style.display=visible.length?"none":"";
+  $("recordsEmpty").textContent=count?"此篩選目前沒有紀錄。":"尚無紀錄。產生結果後按「存入本機紀錄」。";
+  var list=$("recordsList");list.textContent="";
+  visible.forEach(function(r){
+    var li=document.createElement("li");li.style.display="block";
+    var head=document.createElement("div");
+    head.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+    var checkbox=document.createElement("input");
+    checkbox.type="checkbox";checkbox.checked=r.registered===true;
+    checkbox.setAttribute("aria-label","校務系統已登錄："+(r.title||"未設定標題"));
+    checkbox.style.cssText="width:22px;height:22px;flex:none";
+    checkbox.addEventListener("change",async function(){
+      if(recordMutationBusy){checkbox.checked=!checkbox.checked;return;}
+      recordMutationBusy=true;
+      var next=records.map(function(x){
+        if(x.id!==r.id)return x;
+        return Object.assign({},x,{registered:checkbox.checked,registeredAt:checkbox.checked?Date.now():null,updatedAt:Date.now()});
+      });
+      if(!await persistRecords(next)){
+        checkbox.checked=!checkbox.checked;
+        setAlert($("recordsAlert"),"bad","登錄標記儲存失敗，狀態未變更。");
+        recordMutationBusy=false;
+        return;
+      }
+      records=next;recordMutationBusy=false;renderRecords();
+      setAlert($("recordsAlert"),"ok",checkbox.checked?"已標記為已登錄，請記得依規定清理不再需要的匯出檔案及傳輸副本。":"已取消登錄標記。");
+    });
+    var main=document.createElement("span");main.className="li-main";
+    var title=document.createElement("strong");
+    title.textContent=r.title||"未設定標題";
+    var sub=document.createElement("div");sub.className="li-sub";
+    sub.textContent="紀錄日期："+(r.recordDate||todayStr(new Date(r.ts)))+" · 系統建立："+formatDateTime(r.ts)+" · "+r.seat+" 號 "+(r.name||"")+
+      (eventDateTokens(r.original)?" · 事件日期："+eventDateTokens(r.original):"");
+    main.appendChild(title);main.appendChild(sub);
+    var viewBtn=document.createElement("button");
+    viewBtn.type="button";viewBtn.className="small";viewBtn.style.width="auto";
+    viewBtn.textContent=allExpanded?"收合 ⌄":"展開 ›";
+    var editBtn=document.createElement("button");
+    editBtn.type="button";editBtn.className="small";editBtn.style.width="auto";
+    editBtn.textContent="編輯 ✎";editBtn.setAttribute("aria-label","編輯紀錄："+(r.title||"未設定標題"));
+    editBtn.addEventListener("click",function(){window.openRecordEditor(r);});
+    var delBtn=document.createElement("button");
+    delBtn.type="button";delBtn.className="small danger";delBtn.style.width="auto";delBtn.textContent="刪除";
+    head.appendChild(checkbox);head.appendChild(main);head.appendChild(viewBtn);head.appendChild(editBtn);head.appendChild(delBtn);
+    li.appendChild(head);
+    var body=document.createElement("div");body.className="record-body";body.hidden=!allExpanded;
+    var recTitle=document.createElement("input");recTitle.type="text";recTitle.value=r.title||"";
+    recTitle.placeholder="未設定標題，可在此補填";recTitle.setAttribute("aria-label","編輯已存紀錄標題");
+    var titleRow=document.createElement("div");titleRow.className="row";
+    var copyTitle=document.createElement("button");copyTitle.type="button";copyTitle.className="small auto";
+    copyTitle.textContent="複製標題";copyTitle.setAttribute("data-label","複製標題");
+    copyTitle.addEventListener("click",function(){copyText(recTitle.value||"未設定標題",copyTitle,"已複製");});
+    var saveTitle=document.createElement("button");saveTitle.type="button";saveTitle.className="small auto";
+    saveTitle.textContent="儲存標題";
+    saveTitle.addEventListener("click",async function(){
+      if(recordMutationBusy)return;
+      var value=recTitle.value.trim();
+      if(!value){setAlert($("recordsAlert"),"warn","請先輸入標題。");return;}
+      var next=records.map(function(x){return x.id===r.id?Object.assign({},x,{title:value,updatedAt:Date.now()}):x;});
+      recordMutationBusy=true;
+      if(!await persistRecords(next)){recordMutationBusy=false;setAlert($("recordsAlert"),"bad","標題儲存失敗。");return;}
+      recordMutationBusy=false;
+      records=next;
+      if(currentResult&&currentResult.savedRecordId===r.id){
+        $("titleInput").value=value;savedSnapshot=JSON.stringify([value,(r.record||r.result||"").trim()]);updateOutputButtons();
+      }
+      renderRecords();
+      setAlert($("recordsAlert"),r.registered?"warn":"ok",
+        r.registered?"已更新標題；請確認校務系統是否也需要更新。":"已更新標題。");
+    });
+    titleRow.appendChild(recTitle);titleRow.appendChild(copyTitle);titleRow.appendChild(saveTitle);
+    var bodyText=document.createElement("div");bodyText.className="record-text";
+    bodyText.style.marginTop="8px";
+    bodyText.textContent=r.record||parseRecordSections(r.result||"").record||r.result||"";
+    var copyBody=document.createElement("button");copyBody.type="button";copyBody.className="small";
+    copyBody.style.marginTop="10px";copyBody.textContent="複製正文";
+    copyBody.setAttribute("data-label","複製正文");
+    copyBody.addEventListener("click",function(){copyText(bodyText.textContent,copyBody,"已複製");});
+    body.appendChild(titleRow);body.appendChild(bodyText);body.appendChild(copyBody);
+    li.appendChild(body);
+    viewBtn.addEventListener("click",function(){
+      body.hidden=!body.hidden;viewBtn.textContent=body.hidden?"展開 ›":"收合 ⌄";
+    });
+    var armed=false,armTimer=null;
+    delBtn.addEventListener("click",async function(){
+      if(recordMutationBusy)return;
+      if(!armed){
+        armed=true;delBtn.textContent="確定刪除？";
+        armTimer=setTimeout(function(){armed=false;delBtn.textContent="刪除";},3000);
+        return;
+      }
+      clearTimeout(armTimer);
+      var next=records.filter(function(x){return x.id!==r.id;});
+      recordMutationBusy=true;
+      if(!await persistRecords(next)){recordMutationBusy=false;setAlert($("recordsAlert"),"bad","刪除失敗，紀錄仍在。");return;}
+      recordMutationBusy=false;
+      records=next;renderRecords();
+    });
+    list.appendChild(li);
+  });
+}
+var clearArmed = false, clearTimer = null;
+$("clearRecordsBtn").addEventListener("click", async function(){
+  if(recordMutationBusy)return;
+  if(!records.length) return;
+  if(!clearArmed){
+    clearArmed = true;
+    this.textContent = "確定清除全部 " + records.length + " 筆？";
+    var btn = this;
+    clearTimer = setTimeout(function(){
+      clearArmed = false;
+      btn.textContent = "清除全部紀錄";
+    }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer);
+  clearArmed = false;
+  this.textContent = "清除全部紀錄";
+  recordMutationBusy=true;
+  if(!await persistRecords([])){recordMutationBusy=false;return;}
+  recordMutationBusy=false;
+  records = [];
+  renderRecords();
+});
+
+var NOTICE_TEXT = "本系統為教師輔導紀錄書寫及文字檢核輔助工具，協助提升紀錄的客觀性、適切性及完整性。\n\n輸入前請自行確認內容，避免不必要的個人資料、家庭隱私、醫療資訊與其他敏感資料。名單姓名偵測與替換無法辨識所有個資；替換姓名不等於完全匿名。\n\n使用 AI 整理時，處理後的文字會傳送至所選 AI 服務商。語音辨識可能由瀏覽器或作業系統的外部服務處理，不保證完全在本機。API Key 可選擇只保留在目前分頁，名單與紀錄保存在本機瀏覽器。\n\nAI 產出與檢核建議僅供參考，教師須自行確認是否符合事實與實際輔導情形。本工具不取代正式輔導紀錄系統，不提供法律責任判定，也不保證紀錄沒有爭議。請遵循所屬機關、學校及相關資訊安全與個資規範。";
+var HELP_TEXT = "功能：輸入座號及事件內容，使用 AI 整理可編輯的輔導紀錄；可檢視姓名替換、已執行策略、專業書寫檢核與建議補充資訊。\n\n文字與語音：開頭輸入座號，例如「5號，今天午休與學生談話。學生表示昨日與同學口角，教師聽取雙方說明，並約定明日追蹤。」語音辨識完成後請檢查文字。\n\n不適合輸入：不必要的身分證號、地址、電話、醫療與家庭隱私。姓名僅比對目前名單並替換為 STUDENT_005 等代稱，送出前可展開盾牌圖示查看實際文字。\n\n專業書寫：『他很懶惰』可能形成標籤；若已知事實是『本週三次未交作業』，可記錄該事實。學生直接引述及他人轉述請標明來源。沒有具體行為時，勿自行補寫。檢核內容由本機關鍵詞和 AI 語意判斷共同提供，教師自行決定是否採用。\n\n圖示：盾牌查看資料傳送；清單查看已執行策略；文件查看書寫檢核；燈泡查看建議補充資訊。各項預設收合。\n\nAPI：在設定中選擇服務商、填入自己的金鑰與模型。每次整理原則上只發送一次請求。金鑰可選擇是否記住，也可清除。\n\n儲存：編輯完成後可複製正文或存入本機紀錄，於已存紀錄匯出 CSV。清除瀏覽器資料可能刪除紀錄。\n\n限制：姓名與關鍵詞檢核不保證完整；其他文字仍可能識別個人。AI 可能產生錯誤，正式使用前請教師逐字確認。";
+NOTICE_TEXT += "\n\n姓名與座號替換不代表資料已完全匿名化。本版使用資料保護密碼加密儲存名單、紀錄及選擇記住的 API Key；忘記密碼可能無法還原資料。清除瀏覽器資料也可能造成紀錄遺失，請定期匯出加密備份。輔導紀錄檔案匯出需另設檔案密碼，請分開保管密碼與檔案。";
+HELP_TEXT += "\n\n描述學生可直接使用「12號」或「12號同學」，也支援「座號12」；描述日期請包含月份，例如「12月5號」，以免與座號混淆。系統只將名單中有對應的座號轉成代稱；未建檔姓名仍可能出現在傳送文字中。\n\n語音：若瀏覽器回報 zh-TW 本機聽寫可用，系統優先要求在裝置上處理；否則首次啟用前會告知外部語音服務風險並徵得確認。手機鍵盤聽寫由作業系統或輸入法提供，網頁無法確認處理位置。無法確認時請使用文字輸入，避免口述敏感資料。本系統不儲存錄音。\n\n匯出的 CSV 為未加密的明文資料，包含學生姓名、原始輸入與紀錄，請妥善保存。";
+HELP_TEXT=HELP_TEXT.replace("於已存紀錄匯出 CSV","於已存紀錄匯出加密 Excel 或加密 CSV")
+  .replace("匯出的 CSV 為未加密的明文資料，包含學生姓名、原始輸入與紀錄，請妥善保存。","加密 CSV 可在本系統解密匯入；匯出與匯入都只在本機執行。請保管檔案密碼。");
+$("noticeBody").textContent = NOTICE_TEXT;
+$("firstNoticeBody").textContent = NOTICE_TEXT;
+$("helpBody").textContent = HELP_TEXT;
+$("helpBody").textContent += "\n\nV2.2：AI 會產生可編輯的紀錄標題，複製標題與正文分開操作。已存紀錄可展開、編輯標題、標記校務系統登錄狀態及依狀態篩選。複製或儲存後請自行確認是否已登錄。設定中的資料保護密碼用來解鎖本機加密資料；忘記密碼無法保證還原。加密備份不含 API Key，還原後需重新設定。PWA 安裝與離線介面須使用 HTTPS 或 localhost，AI 整理仍需網路。";
+$("helpBody").textContent += "\n\nV2.3：在已存紀錄可編輯原紀錄，以及匯出加密 Excel、匯出或匯入加密 CSV。檔案密碼不會儲存，也不要與附件放在同一封郵件。請使用學校允許的傳輸方式；郵件主旨、內文及檔名勿揭露學生個資。Excel 另存新檔時確認仍有開啟密碼，勿另存或傳送明文。留意剪貼簿歷程、Office 暫存檔、手機與電腦下載資料夾、電子郵件收件附件／寄件備份／草稿及雲端同步資料夾。依學校規定清理不再需要的暫存與傳輸副本；依法或依學校規定應保存的正式紀錄和必要備份仍須保留。";
+$("acceptNoticeBtn").addEventListener("click",function(){
+  if(saveJson("counsel-notice-v23",true)) $("firstNotice").close();
+  else setAlert($("storageAlert"),"bad","無法保存使用須知確認，請檢查瀏覽器儲存設定。");
+});
+$("clearPersonalBtn").addEventListener("click",async function(){
+  if(!this.dataset.armed){
+    this.dataset.armed = "1"; this.textContent = "確定清除名單與設定？";
+    var button=this;
+    setTimeout(function(){button.dataset.armed="";button.textContent="清除名單與個人設定";},3000);
+    return;
+  }
+  var cleared={provider:"openai",keys:{},models:{},modelLists:{},rememberKey:false};
+  try{await persistVault({roster:{students:[]},settings:cleared});}
+  catch(e){
+    setAlert($("settingsAlert"),"bad","清除失敗，請檢查瀏覽器儲存設定。"); return;
+  }
+  roster={students:[]}; settings=cleared;
+  this.dataset.armed=""; this.textContent="清除名單與個人設定";
+  renderSettings();renderRoster();updateParse();
+  setAlert($("settingsAlert"),"ok","已清除名單與個人設定。");
+});
+
+/* ---- 加密資料庫與 PWA 狀態 ---- */
+function downloadLocal(name,blob){
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function updateVaultStatus(){
+  $("vaultStatus").textContent=vaultKey ?
+    "本機名單、紀錄與選擇記住的 API Key 已加密儲存；本次分頁已解鎖。關閉分頁後須重新解鎖。" :
+    "資料已鎖定。";
+}
+function showVaultDialog(setup){
+  $("vaultDialogTitle").textContent=setup?"設定本機資料保護密碼":"解鎖本機資料";
+  $("vaultDialogNote").textContent=setup ?
+    "設定至少 8 字元的密碼。若已有舊版資料，轉換前請先備份；忘記密碼可能無法取回紀錄。" :
+    "輸入本機資料保護密碼。錯誤密碼不會刪除或覆蓋資料。";
+  $("vaultConfirmField").hidden=!setup;
+  $("vaultSubmitBtn").textContent=setup?"加密並開始使用":"解鎖";
+  $("vaultPassword").value="";$("vaultPasswordConfirm").value="";
+  setAlert($("vaultAlert"),"","");
+  document.querySelector("main").hidden=true;
+  document.querySelector("nav.tabbar").hidden=true;
+  if(!$("vaultDialog").open)$("vaultDialog").showModal();
+}
+$("vaultDialog").addEventListener("cancel",function(e){e.preventDefault();});
+function finishVaultUnlock(data){
+  settings=data.settings||{provider:"openai",keys:{},models:{},modelLists:{},rememberKey:false};
+  if(!PROVIDERS[settings.provider])settings.provider="openai";
+  settings.keys=settings.keys||{};settings.models=settings.models||{};
+  settings.modelLists=settings.modelLists||{};
+  settings.rememberKey=settings.rememberKey===true;
+  if(!settings.rememberKey)settings.keys={};
+  roster=migrateRoster(data.roster||{students:[]});
+  records=Array.isArray(data.records)?data.records:[];
+  if($("vaultDialog").open)$("vaultDialog").close();
+  document.querySelector("main").hidden=false;
+  document.querySelector("nav.tabbar").hidden=false;
+  renderSettings();renderRoster();renderRecords();updateParse();updateOutputButtons();
+  updateVaultStatus();refreshStorageStatus();
+  if(!loadJson("counsel-notice-v23",false))$("firstNotice").showModal();
+}
+$("vaultSubmitBtn").addEventListener("click",async function(){
+  var setup=!vaultExists,pass=$("vaultPassword").value;
+  this.disabled=true;
+  try{
+    if(pass.length<8)throw new Error("資料保護密碼至少需要 8 個字元");
+    if(setup){
+      if(pass!==$("vaultPasswordConfirm").value)throw new Error("兩次輸入的密碼不同");
+      if((roster.students.length||records.length||Object.keys(settings.keys).length) &&
+         !window.confirm("即將加密轉換舊版資料。請先備份現有紀錄；確認已完成備份或了解遷移風險後再繼續。"))return;
+      var salt=CounselVault.random(16);
+      var key=await CounselVault.derive(pass,salt);
+      ensureRecordIds(records);
+      var data=vaultState();
+      var envelope=await CounselVault.seal(data,key,salt);
+      var serialized=JSON.stringify(envelope);
+      localStorage.setItem(LS_VAULT,serialized);
+      var read=assertVaultState(await CounselVault.open(JSON.parse(localStorage.getItem(LS_VAULT)),key));
+      if(JSON.stringify(read)!==JSON.stringify(data))throw new Error("加密資料讀回驗證失敗，舊資料仍保留");
+      vaultKey=key;vaultSalt=salt;vaultExists=true;
+      try{
+        localStorage.removeItem(LS_SETTINGS);
+        localStorage.removeItem(LS_ROSTER);
+        localStorage.removeItem(LS_RECORDS);
+      }catch(e){showStorageAlert();}
+      finishVaultUnlock(read);
+    }else{
+      var stored=JSON.parse(localStorage.getItem(LS_VAULT));
+      var salt2=CounselVault.saltOf(stored);
+      var key2=await CounselVault.derive(pass,salt2);
+      var opened=assertVaultState(await CounselVault.open(stored,key2));
+      if(ensureRecordIds(opened.records)){
+        var migrated=await CounselVault.seal(opened,key2,salt2);
+        if(JSON.stringify(await CounselVault.open(migrated,key2))!==JSON.stringify(opened))throw new Error("紀錄識別碼驗證失敗");
+        localStorage.setItem(LS_VAULT,JSON.stringify(migrated));
+      }
+      vaultKey=key2;vaultSalt=salt2;
+      finishVaultUnlock(opened);
+    }
+  }catch(e){setAlert($("vaultAlert"),"bad",e.message);}
+  finally{this.disabled=false;pass="";$("vaultPassword").value="";$("vaultPasswordConfirm").value="";}
+});
+async function lockVault(force){
+  if(!vaultKey)return;
+  if(busy||voicePreparing||recordMutationBusy||rosterMutationBusy||$("changeVaultPasswordBtn").disabled||$("importVaultBtn").disabled){
+    setAlert($("settingsAlert"),"warn","操作完成後才能鎖定。");return;
+  }
+  if(window.v23EditorDirty&&window.v23EditorDirty()){
+    if(force)return;
+    if(!window.v23CanLeaveEditor())return;
+  }
+  if(!force && ($("inputText").value.trim() || (currentResult&&savedSnapshot!==outputSnapshot())) &&
+     !window.confirm("目前有尚未儲存的輸入或修改。鎖定會清除畫面中的這些內容，確定鎖定？"))return;
+  try{await vaultQueue;}catch(e){}
+  voiceEpoch++;clearTimeout(voiceRestartTimer);
+  wantListening=false;voicePending=false;voiceBase=voiceFinal="";
+  if(recognition){try{recognition.abort();}catch(e){}recognition=null;}
+  setVoiceUI(false);
+  vaultKey=null;vaultSalt=null;
+  settings={provider:"openai",keys:{},models:{},modelLists:{},rememberKey:false};
+  roster={students:[]};records=[];currentResult=null;reviewData=null;savedSnapshot=null;
+  ["inputText","outputText","titleInput","studentNameInput","importText","apiKeyInput","seatInput"].forEach(function(id){$(id).value="";});
+  ["newVaultPassword","newVaultPasswordConfirm","vaultBackupPassword","vaultBackupFile"].forEach(function(id){$(id).value="";});
+  ["privacyBody","strategyBody","reviewBody","missingBody","resultMeta"].forEach(function(id){$(id).textContent="";});
+  document.querySelectorAll("main .alert").forEach(function(el){setAlert(el,"","");});
+  renderSettings();renderRoster();renderRecords();updateParse();updateOutputButtons();updateVaultStatus();
+  if(window.v23LockCleanup)window.v23LockCleanup();
+  if($("rosterPreview").open)$("rosterPreview").close();
+  showVaultDialog(false);
+}
+$("lockVaultBtn").addEventListener("click",function(){lockVault(false);});
+var lastVaultActivity=Date.now();
+["pointerdown","keydown"].forEach(function(type){
+  document.addEventListener(type,function(){lastVaultActivity=Date.now();},{passive:true});
+});
+setInterval(function(){
+  if(vaultKey&&!busy&&!$("inputText").value.trim()&&
+     !(currentResult&&savedSnapshot!==outputSnapshot())&&
+     Date.now()-lastVaultActivity>15*60*1000)lockVault(true);
+},60000);
+$("changeVaultPasswordBtn").addEventListener("click",async function(){
+  if(!vaultKey)return;
+  var pass=$("newVaultPassword").value;
+  this.disabled=true;
+  try{
+    if(pass!==$("newVaultPasswordConfirm").value)throw new Error("兩次輸入的新密碼不同");
+    await vaultQueue;
+    var nextSalt=CounselVault.random(16);
+    var nextKey=await CounselVault.derive(pass,nextSalt);
+    var data=vaultState();
+    var envelope=await CounselVault.seal(data,nextKey,nextSalt);
+    var verified=await CounselVault.open(envelope,nextKey);
+    if(JSON.stringify(verified)!==JSON.stringify(data))throw new Error("新密碼驗證失敗");
+    localStorage.setItem(LS_VAULT,JSON.stringify(envelope));
+    vaultKey=nextKey;vaultSalt=nextSalt;
+    $("newVaultPassword").value="";
+    $("newVaultPasswordConfirm").value="";
+    setAlert($("settingsAlert"),"ok","資料保護密碼已變更。");
+  }catch(e){setAlert($("settingsAlert"),"bad","變更密碼失敗："+e.message);}
+  finally{this.disabled=false;pass="";}
+});
+$("exportVaultBtn").addEventListener("click",async function(){
+  if(!vaultKey)return;
+  try{
+    await vaultQueue;
+    var data=vaultState();
+    data.settings.keys={};
+    var envelope=await CounselVault.seal(data,vaultKey,vaultSalt);
+    envelope.kind="counsel-backup";
+    downloadLocal("輔導紀錄加密備份_"+todayStr()+".json",
+      new Blob([JSON.stringify(envelope)],{type:"application/json"}));
+    setAlert($("settingsAlert"),"ok","已建立不含 API Key 的加密備份；還原時需使用目前的資料保護密碼。");
+  }catch(e){setAlert($("settingsAlert"),"bad","備份失敗："+e.message);}
+});
+$("importVaultBtn").addEventListener("click",async function(){
+  if(!vaultKey)return;
+  var file=$("vaultBackupFile").files[0],pass=$("vaultBackupPassword").value;
+  if(!file||!pass){setAlert($("settingsAlert"),"warn","請選擇備份檔並輸入備份檔密碼。");return;}
+  this.disabled=true;
+  try{
+    var envelope=JSON.parse(await file.text());
+    if(envelope.kind!=="counsel-backup")throw new Error("不是本系統的加密備份");
+    var backupKey=await CounselVault.derive(pass,CounselVault.saltOf(envelope));
+    var data=assertVaultState(await CounselVault.open(envelope,backupKey));
+    if(!window.confirm("還原會取代目前的名單、紀錄與設定。請確認已備份目前資料，確定繼續？"))return;
+    ensureRecordIds(data.records);
+    await persistVault(data);
+    invalidateResult("",true);
+    finishVaultUnlock(data);
+    $("vaultBackupPassword").value="";$("vaultBackupFile").value="";
+    setAlert($("settingsAlert"),"ok","加密備份已還原。備份不含 API Key，請視需要重新輸入。");
+  }catch(e){setAlert($("settingsAlert"),"bad","還原失敗："+e.message);}
+  finally{this.disabled=false;pass="";}
+});
+async function refreshStorageStatus(){
+  var label="瀏覽器未提供持久化儲存狀態";
+  if(navigator.storage&&navigator.storage.persisted){
+    try{label=(await navigator.storage.persisted())?
+      "瀏覽器已授予持久化儲存；仍請定期備份。" :
+      "目前未取得持久化儲存；瀏覽器清除資料仍可能造成遺失。";}
+    catch(e){label="無法查詢儲存狀態。";}
+  }
+  $("storageStatus").textContent=label;
+}
+$("persistStorageBtn").addEventListener("click",async function(){
+  if(!navigator.storage||!navigator.storage.persist){
+    $("storageStatus").textContent="此瀏覽器不支援持久化儲存申請。";return;
+  }
+  try{await navigator.storage.persist();}catch(e){}
+  refreshStorageStatus();
+});
+function registerPwa(){
+  if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol)||
+     !(location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+    $("pwaStatus").textContent="PWA 離線安裝須由 HTTPS 或 localhost 網址開啟；本機檔案模式無法啟用 Service Worker。";
+    return;
+  }
+  navigator.serviceWorker.register("./sw.js").then(function(){
+    $("pwaStatus").textContent="PWA 離線程式資源已註冊；AI 整理仍需網路。瀏覽器與安裝後 PWA 的資料空間可能不同。";
+  }).catch(function(e){$("pwaStatus").textContent="PWA 註冊失敗："+e.message;});
+}
+
+/* ---- 初始化 ---- */
+(function init(){
+  if(!storageOk) showStorageAlert();
+  /* 清掉舊 mT5 測試版留在手機裡的模型檔，釋放空間 */
+  try{ localStorage.removeItem("mt5-diag-v1"); }catch(e){}
+  if(window.caches){ caches.delete("mt5-model-v1").catch(function(){}); }
+  if(navigator.storage && navigator.storage.getDirectory){
+    navigator.storage.getDirectory().then(function(root){
+      return root.removeEntry("mt5-cache", { recursive:true });
+    }).catch(function(){});
+  }
+  renderSettings();
+  renderRoster();
+  renderRecords();
+  updateParse();
+  updateOutputButtons();
+  showTab("main");
+  showVaultDialog(!vaultExists);
+  registerPwa();
+})();
+</script>
+<script src="./records-transfer.js"></script>
+<script src="./records-v23.js"></script>
+<script src="./roster-import.js"></script>
+</body>
+</html>
